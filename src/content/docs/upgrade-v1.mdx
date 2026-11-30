@@ -56,13 +56,17 @@ The SQL is preserved, snapshots move to a DDL-based format and `meta/_journal.js
 
 See the [v3 migration folder discussion](https://github.com/drizzle-team/drizzle-orm/discussions/2832) for the design and background.
 
-For PostgreSQL, `up` also converts older snapshots to format 9. The first snapshot contains the full schema and later snapshots store diffs. Keep the entire snapshot chain.
+Drizzle Kit `1.0.0-rc.6` converts PostgreSQL snapshots to format 10. Run `up` even if you already ran it on RC5. The conversion removes `concurrently` from the snapshots and preserves the existing `migration.sql` files.
+
+The first snapshot contains the full schema and later snapshots store diffs. Keep the entire snapshot chain.
 
 If conversion reports missing SQL files or snapshots, restore them from Git instead of deleting applied migrations.
 
 ## 3. Update your application code
 
 Review the [breaking changes](/docs/v0-v1-changes#breaking-changes) for your dialect and update the affected code.
+
+Drizzle ORM `1.0.0-rc.6` removes `.concurrently()` from PostgreSQL index definitions. If your schema uses it, remove the call before generating another migration.
 
 If you use Relational Queries, migrate your [relation definitions](/docs/relations-v1-v2#how-to-migrate-relations-schema-definition-from-v1-to-v2) and [queries](/docs/relations-v1-v2#how-to-migrate-queries-from-v1-to-v2) to v2.
 
