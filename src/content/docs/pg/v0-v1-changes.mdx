@@ -160,6 +160,10 @@ These changes eliminate potential Git conflicts with the journal file and simpli
 Read more on how to upgrade [here](/docs/upgrade-v1)
 </Callout>
 
+#### `.concurrently()` removed from PostgreSQL indexes
+
+If your schema uses `.concurrently()` on an index, remove the call before generating another migration. `drizzle-kit up` converts format 9 snapshots from earlier v1 prereleases to format 10, removing `concurrently` from the index metadata while preserving the migration SQL.
+
 #### `schemaFilter` default behavior changed
 
 `drizzle-kit push` and `drizzle-kit pull` now manage **all schemas** by default, not just `public`. It also now supports glob patterns.
