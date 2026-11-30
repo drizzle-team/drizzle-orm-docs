@@ -18,7 +18,7 @@ import Callout from '@mdx/Callout.astro';
 - [Joins](/docs/joins)
 </Prerequisites>
 
-To count all rows in table you can use `count()` function or `sql` operator like below:
+Use `await db.$count(products)` for a standalone total. To include the count in a `SELECT`, use the `count()` helper:
 
 <CodeTabs items={["index.ts", "schema.ts"]}>
   <CodeTab>
@@ -76,7 +76,7 @@ select count("discount") from products;
 ```
 </Section>
 
-Drizzle has simple and flexible API, which lets you create your custom solutions. In PostgreSQL, MySQL and Cockroach `count()` function returns bigint, which is interpreted as string by their drivers, so it should be casted to integer:
+PostgreSQL, MySQL, and CockroachDB return SQL `count()` as a `bigint`. Some drivers return that value as a string in JavaScript. In the example below, `CAST` changes the result type in SQL. `.mapWith(Number)` converts the value returned by the driver to a JavaScript `number`.
 
 <Section>
 ```ts copy {5,7,11,12}
@@ -84,9 +84,9 @@ import { AnyColumn, sql } from 'drizzle-orm';
 
 const customCount = (column?: AnyColumn) => {
   if (column) {
-    return sql<number>`cast(count(${column}) as integer)`; // In MySQL cast to unsigned integer
+    return sql`cast(count(${column}) as integer)`.mapWith(Number); // In MySQL cast to unsigned integer
   } else {
-    return sql<number>`cast(count(*) as integer)`; // In MySQL cast to unsigned integer
+    return sql`cast(count(*) as integer)`.mapWith(Number); // In MySQL cast to unsigned integer
   }
 };
 
@@ -100,14 +100,14 @@ select cast(count("discount") as integer) from products;
 ```
 </Section>
 
-In SQLite and MSSQL, `count()` result returns as integer.
+In SQLite and MSSQL, SQL `count()` returns an integer. Some SQLite drivers read it as a JavaScript `bigint`. Use `.mapWith(Number)` to get a `number`:
 
 <Section>
 ```ts copy {3,4}
 import { sql } from 'drizzle-orm';
 
-await db.select({ count: sql<number>`count(*)` }).from(products);
-await db.select({ count: sql<number>`count(${products.discount})` }).from(products);
+await db.select({ count: sql`count(*)`.mapWith(Number) }).from(products);
+await db.select({ count: sql`count(${products.discount})`.mapWith(Number) }).from(products);
 ```
 
 ```sql
