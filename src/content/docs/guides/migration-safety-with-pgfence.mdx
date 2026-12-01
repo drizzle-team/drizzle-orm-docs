@@ -94,7 +94,7 @@ jobs:
 
 `--max-risk low` allows findings up to `LOW` risk and fails on `MEDIUM`, `HIGH`, or `CRITICAL` findings. Policy errors also fail the check. `--unknown block` fails when pgfence reports an unanalyzable statement. Unreadable inputs also fail the command.
 
-The example analyzes all matching migration files, including older ones. Review the existing migration history when introducing the check. If you store SQL in subdirectories, use an explicitly recursive file selection and verify that every intended migration is included; the shell glob above covers only `drizzle/*.sql`.
+The example analyzes all matching migration files, including older ones. Review the existing migration history when introducing the check. The shell glob above covers only `drizzle/*/migration.sql`. If your migrations live elsewhere, adjust it and verify that every intended migration is included.
 
 ## Further reading
 
