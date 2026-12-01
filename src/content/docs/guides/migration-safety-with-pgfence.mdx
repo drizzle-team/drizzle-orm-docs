@@ -34,13 +34,15 @@ Static analysis is one part of a migration review. A report with no findings doe
 npx drizzle-kit generate
 ```
 
-The commands below assume that your configured output directory is `drizzle/` and its migration SQL files are directly inside that directory. Adjust the paths for your configuration.
+The commands below assume that your configured output directory is `drizzle/`. Drizzle Kit v1 writes each migration to its own folder (`drizzle/<timestamp>_<name>/migration.sql`). Adjust the paths for your configuration.
 
 #### Analyze the generated SQL
 
 ```bash copy
-npx --yes @flvmnt/pgfence@0.8.1 analyze --format drizzle drizzle/*.sql
+npx --yes @flvmnt/pgfence@0.8.1 analyze --format drizzle drizzle/*/migration.sql
 ```
+
+If you are on Drizzle Kit 0.x, where migration files sit directly in the output directory, use `drizzle/*.sql` instead.
 
 pgfence reads the generated SQL, including Drizzle's statement-breakpoint comments. It reports known lock and rewrite risks and policy checks such as missing `lock_timeout`. Review the coverage summary and any unsupported statements as well as the findings. Coverage describes what pgfence processed against its supported patterns; it does not certify that every possible database risk was checked.
 
@@ -87,7 +89,7 @@ jobs:
         with:
           node-version: 20
       - name: Analyze migrations
-        run: npx --yes @flvmnt/pgfence@0.8.1 analyze --format drizzle --ci --max-risk low --unknown block drizzle/*.sql
+        run: npx --yes @flvmnt/pgfence@0.8.1 analyze --format drizzle --ci --max-risk low --unknown block drizzle/*/migration.sql
 ```
 
 `--max-risk low` allows findings up to `LOW` risk and fails on `MEDIUM`, `HIGH`, or `CRITICAL` findings. Policy errors also fail the check. `--unknown block` fails when pgfence reports an unanalyzable statement. Unreadable inputs also fail the command.
