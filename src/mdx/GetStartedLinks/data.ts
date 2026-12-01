@@ -233,6 +233,27 @@ export const getStartedItems: GetStartedItems = [
           },
         },
       },
+      {
+        name: "Appwrite Postgres",
+        path: {
+          existing: "/docs/get-started/appwrite-postgres-existing",
+          new: "/docs/get-started/appwrite-postgres-new",
+        },
+        icon: {
+          light: {
+            path: "/public/svg/appwrite.svg",
+            style: {
+              width: 20,
+            },
+          },
+          dark: {
+            path: "/public/svg/appwrite.svg",
+            style: {
+              width: 20,
+            },
+          },
+        },
+      },
     ],
   },
   {
@@ -353,6 +374,27 @@ export const getStartedItems: GetStartedItems = [
             style: {
               width: 20,
               fill: "#F0F0F0",
+            },
+          },
+        },
+      },
+      {
+        name: "Appwrite MySQL",
+        path: {
+          existing: "/docs/get-started/appwrite-mysql-existing",
+          new: "/docs/get-started/appwrite-mysql-new",
+        },
+        icon: {
+          light: {
+            path: "/public/svg/appwrite.svg",
+            style: {
+              width: 20,
+            },
+          },
+          dark: {
+            path: "/public/svg/appwrite.svg",
+            style: {
+              width: 20,
             },
           },
         },
@@ -482,6 +524,27 @@ export const getStartedItems: GetStartedItems = [
           },
           dark: {
             path: "/public/svg/bun.svg",
+            style: {
+              width: 20,
+            },
+          },
+        },
+      },
+      {
+        name: "Node SQLite",
+        path: {
+          existing: "/docs/get-started/node-sqlite-existing",
+          new: "/docs/get-started/node-sqlite-new",
+        },
+        icon: {
+          light: {
+            path: "/public/svg/node.svg",
+            style: {
+              width: 20,
+            },
+          },
+          dark: {
+            path: "/public/svg/node.svg",
             style: {
               width: 20,
             },

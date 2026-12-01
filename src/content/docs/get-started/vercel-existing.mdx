@@ -26,7 +26,7 @@ import UpdateSchema from '@mdx/get-started/postgresql/UpdateSchema.mdx';
 
 <Prerequisites>
   - **dotenv** - package for managing environment variables - [read here](https://www.npmjs.com/package/dotenv)
-  - **tsx** - package for running TypeScript files - [read here](https://tsx.is/)
+  - **tsx** - package for running TypeScript files - [read here](https://tsx.hirok.io/)
   - **Vercel Postgres database** - [read here](https://vercel.com/docs/storage/vercel-postgres)
   - **Vercel Postgres driver** - [read here](https://vercel.com/docs/storage/vercel-postgres/sdk) & [GitHub](https://github.com/vercel/storage/tree/main/packages/postgres)
 </Prerequisites>
@@ -68,7 +68,7 @@ In the Vercel Postgres storage tab, you can find the `.env.local` tab and copy t
 import 'dotenv/config';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/vercel-postgres';
-import { usersTable } from './db/schema';
+import { users as usersTable } from './db/schema';
 
 async function main() {
   const db = drizzle();
@@ -126,7 +126,7 @@ main();
 import 'dotenv/config';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/vercel-postgres';
-import { usersTable } from './db/schema';
+import { users as usersTable } from './db/schema';
 
 async function main() {
   const db = drizzle();

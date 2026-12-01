@@ -26,14 +26,14 @@ import UpdateSchema from '@mdx/get-started/postgresql/UpdateSchema.mdx';
 
 <Prerequisites>
   - **dotenv** - package for managing environment variables - [read here](https://www.npmjs.com/package/dotenv)
-  - **tsx** - package for running TypeScript files - [read here](https://tsx.is/)
+  - **tsx** - package for running TypeScript files - [read here](https://tsx.hirok.io/)
   - **Supabase** - open source Firebase alternative - [read here](https://supabase.com/)
 </Prerequisites>
 
 <FileStructure/>
 
 #### Step 1 - Install **postgres** package
-<InstallPackages lib='postgres'/>
+<InstallPackages lib='postgres@3'/>
 
 #### Step 2 - Setup connection variables
 
@@ -57,7 +57,7 @@ import UpdateSchema from '@mdx/get-started/postgresql/UpdateSchema.mdx';
 
 #### Step 7 - Query the database
 
-<QueryDatabase dialect='postgres-js' env_variable='DATABASE_URL'/>
+<QueryDatabase dialect='postgres-js' env_variable='DATABASE_URL' usersImport='users as usersTable' closeClient/>
 
 #### Step 8 - Run index.ts file
 
@@ -73,4 +73,4 @@ import UpdateSchema from '@mdx/get-started/postgresql/UpdateSchema.mdx';
 
 #### Step 11 - Query the database with a new field (optional)
 
-<QueryDatabaseUpdated dialect='postgres-js' env_variable='DATABASE_URL' />
+<QueryDatabaseUpdated dialect='postgres-js' env_variable='DATABASE_URL' usersImport='users as usersTable' closeClient />

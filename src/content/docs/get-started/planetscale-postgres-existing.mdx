@@ -26,7 +26,7 @@ import UpdateSchema from '@mdx/get-started/postgresql/UpdateSchema.mdx';
 
 <Prerequisites>
   - **dotenv** - package for managing environment variables - [read here](https://www.npmjs.com/package/dotenv)
-  - **tsx** - package for running TypeScript files - [read here](https://tsx.is/)
+  - **tsx** - package for running TypeScript files - [read here](https://tsx.hirok.io/)
   - **PlanetScale Postgres** - PostgreSQL database platform - [read here](https://planetscale.com/docs/postgres)
   - **node-postgres** - package for querying your PostgreSQL database - [read here](https://node-postgres.com/)
 </Prerequisites>
@@ -74,7 +74,7 @@ You can obtain your connection credentials from the PlanetScale dashboard by nav
 
 #### Step 7 - Query the database
 
-<QueryDatabase dialect='node-postgres' env_variable='DATABASE_URL'/>
+<QueryDatabase dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable'/>
 
 #### Step 8 - Run index.ts file
 
@@ -90,4 +90,4 @@ You can obtain your connection credentials from the PlanetScale dashboard by nav
 
 #### Step 11 - Query the database with a new field (optional)
 
-<QueryDatabaseUpdated dialect='node-postgres' env_variable='DATABASE_URL' />
+<QueryDatabaseUpdated dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' />

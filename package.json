@@ -2,10 +2,11 @@
   "name": "orm-drizzle-docs-astro",
   "type": "module",
   "version": "0.0.1",
+  "license": "CC-BY-4.0",
   "scripts": {
     "preinstall": "npx only-allow pnpm",
     "dev": "astro dev --host",
-    "build": "astro check && astro build",
+    "build": "astro check && NODE_OPTIONS=--max-old-space-size=8192 astro build",
     "preview": "astro preview",
     "test": "vitest run"
   },
