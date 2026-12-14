@@ -81,7 +81,7 @@ Every Prisma Postgres database has a `ppg` schema that belongs to the platform. 
 
 #### Step 7 - Query the database
 
-<QueryDatabase dialect='node-postgres' env_variable='DATABASE_URL'/>
+<QueryDatabase dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable'/>
 
 #### Step 8 - Run index.ts file
 
@@ -97,4 +97,4 @@ Every Prisma Postgres database has a `ppg` schema that belongs to the platform. 
 
 #### Step 11 - Query the database with a new field (optional)
 
-<QueryDatabaseUpdated dialect='node-postgres' env_variable='DATABASE_URL' />
+<QueryDatabaseUpdated dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' />
