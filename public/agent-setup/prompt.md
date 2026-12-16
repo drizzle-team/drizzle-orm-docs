@@ -64,12 +64,21 @@ Run the project's installed Drizzle Kit from the package identified above:
 | Yarn            | `yarn drizzle-kit skills`             |
 | Bun             | `bun run drizzle-kit skills`          |
 
-This command runs the external `skills` installer, which needs network access,
-but the Drizzle skill comes from the installed Kit package. Select the current
-agent and project scope if prompted. The installer may detect your agent and
-install without prompting. Keep a matching existing installation when possible.
-If the installer needs terminal interaction you cannot provide, give the user
-the exact command and selections, then report this step as pending.
+With pnpm 12.11 or later, if no `drizzle` skill is installed yet, run
+`pnpm approve drizzle-kit` instead. pnpm then links the skill into the agent
+directories of the workspace root and records the approval in
+`pnpm-workspace.yaml`. If no link appears, create the skills directory of the
+current agent in the workspace root and run `pnpm install`. If the project
+already has a `drizzle` skill, do not approve it in pnpm as well, because the
+agent would then get two copies.
+
+The `drizzle-kit skills` command runs the external `skills` installer, which
+needs network access, but the Drizzle skill comes from the installed Kit
+package. Select the current agent and project scope if prompted. The installer
+may detect your agent and install without prompting. Keep a matching existing
+installation when possible. If the installer needs terminal interaction you
+cannot provide, give the user the exact command and selections, then report this
+step as pending.
 
 Before installing, inspect existing Drizzle skills for custom edits. Kit removes
 the older project skills named `drizzle-generate`, `drizzle-push`, `drizzle-pull`,
