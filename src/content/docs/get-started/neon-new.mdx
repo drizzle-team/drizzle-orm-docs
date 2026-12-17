@@ -27,9 +27,7 @@ import SetupEnv from '@mdx/get-started/SetupEnv.mdx';
   - **Neon** - serverless Postgres platform - [read here](https://neon.tech/docs/introduction)
 </Prerequisites>
 
-Drizzle connects to Neon over HTTP or WebSockets, so you can query Neon from serverless environments without TCP. Querying over HTTP is faster for single, non-interactive transactions.  
-  
-If you need session or interactive transaction support, use WebSockets. You can also connect to a Neon database over TCP, as in the [PostgreSQL guide](/docs/get-started/postgresql-new).
+Drizzle connects to Neon over HTTP, WebSockets or TCP. This guide uses HTTP, the fastest option for single, non-interactive queries from serverless environments. For sessions or interactive transactions, use WebSockets or TCP. See [Neon connection options](/docs/connect-neon).
 
 <FileStructure/>
 
