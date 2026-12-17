@@ -25,13 +25,14 @@ import SetupEnv from '@mdx/get-started/SetupEnv.mdx';
   - **dotenv** - package for managing environment variables - [read here](https://www.npmjs.com/package/dotenv)
   - **tsx** - package for running TypeScript files - [read here](https://tsx.hirok.io/)
   - **Vercel Postgres database** - [read here](https://vercel.com/docs/storage/vercel-postgres)
-  - **Vercel Postgres driver** - [read here](https://vercel.com/docs/storage/vercel-postgres/sdk) & [GitHub](https://github.com/vercel/storage/tree/main/packages/postgres)
 </Prerequisites>
+
+This guide uses Drizzle Postgres, the PostgreSQL driver that ships inside `drizzle-orm`, so you don't install a separate driver package.
 
 <FileStructure/>
 
-#### Step 1 - Install required package
-<InstallPackages lib='@vercel/postgres'/>
+#### Step 1 - Install packages
+<InstallPackages/>
 
 #### Step 2 - Setup connection variables
 
@@ -61,49 +62,7 @@ In the Vercel Postgres storage tab, you can find the `.env.local` tab and copy t
 
 #### Step 7 - Seed and Query the database
 
-```typescript copy filename="src/index.ts"
-import 'dotenv/config';
-import { eq } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/vercel-postgres';
-import { usersTable } from './db/schema';
-
-async function main() {
-  const db = drizzle();
-
-  const user: typeof usersTable.$inferInsert = {
-    name: 'John',
-    age: 30,
-    email: 'john@example.com',
-  };
-
-  await db.insert(usersTable).values(user);
-  console.log('New user created!')
-
-  const users = await db.select().from(usersTable);
-  console.log('Getting all users from the database: ', users)
-  /*
-  const users: {
-    id: number;
-    name: string;
-    age: number;
-    email: string;
-  }[]
-  */
-
-  await db
-    .update(usersTable)
-    .set({
-      age: 31,
-    })
-    .where(eq(usersTable.email, user.email));
-  console.log('User info updated!')
-
-  await db.delete(usersTable).where(eq(usersTable.email, user.email));
-  console.log('User deleted!')
-}
-
-main();
-```
+<QueryDatabase dialect='postgres' env_variable='POSTGRES_URL' closeClient/>
 
 #### Step 8 - Run index.ts file
 

@@ -3,42 +3,22 @@ import Callout from '@mdx/Callout.astro';
 Create a `index.ts` file in the `src` directory and initialize the connection:
 
 ```typescript copy filename="index.ts"
-import { drizzle } from 'drizzle-orm'
+import 'dotenv/config';
+import { drizzle } from 'drizzle-orm/postgres';
 
-async function main() {
-    const db = drizzle('postgres-js', process.env.DATABASE_URL);
-}
-
-main();
+const db = drizzle(process.env.DATABASE_URL!);
 ```
-If you need a synchronous connection, you can use our additional connection API, 
-where you specify a driver connection and pass it to the Drizzle instance.
+
+If you need to provide your existing pool:
 
 ```typescript copy filename="index.ts"
-import { drizzle } from 'drizzle-orm/postgres-js'
-import postgres from 'postgres'
+import 'dotenv/config';
+import { drizzle, createPool } from 'drizzle-orm/postgres';
 
-async function main() {
-    const client = postgres(process.env.DATABASE_URL)
-    const db = drizzle({ client });
-}
-
-main();
+const pool = createPool(process.env.DATABASE_URL!);
+const db = drizzle({ client: pool });
 ```
 
 <Callout title='tips'>
-If you decide to use connection pooling via Supabase (described [here](https://supabase.com/docs/guides/database/connecting-to-postgres#connection-pooler)), and have "Transaction" pool mode enabled, then ensure to turn off prepare, as prepared statements are not supported. 
-
-```typescript copy filename="index.ts"
-import { drizzle } from 'drizzle-orm/postgres-js'
-import postgres from 'postgres'
-
-async function main() {
-    // Disable prefetch as it is not supported for "Transaction" pool mode 
-    const client = postgres(process.env.DATABASE_URL, { prepare: false })
-    const db = drizzle({ client });
-}
-
-main();
-```
+Supabase's connection pooler (described [here](https://supabase.com/docs/guides/database/connecting-to-postgres#connection-pooler)) runs "Transaction" pool mode on port `6543`, which does not support prepared statements. The Drizzle Postgres driver detects this port and turns them off, so the same code works with the pooled and the direct connection string.
 </Callout>

@@ -28,21 +28,20 @@ import UpdateSchema from '@mdx/get-started/postgresql/UpdateSchema.mdx';
   - **dotenv** - package for managing environment variables - [read here](https://www.npmjs.com/package/dotenv)
   - **tsx** - package for running TypeScript files - [read here](https://tsx.hirok.io/)
   - **PlanetScale Postgres** - PostgreSQL database platform - [read here](https://planetscale.com/docs/postgres)
-  - **node-postgres** - package for querying your PostgreSQL database - [read here](https://node-postgres.com/)
 </Prerequisites>
 
 <Callout title='PlanetScale also offers MySQL' type='info'>
 Looking for MySQL? Check out our [PlanetScale MySQL guide](/docs/get-started/planetscale-existing)
 </Callout>
 
-PlanetScale offers both MySQL (Vitess) and PostgreSQL databases. This guide covers connecting to PlanetScale Postgres using the standard `node-postgres` driver.
+PlanetScale offers both MySQL (Vitess) and PostgreSQL databases. This guide covers connecting to PlanetScale Postgres using Drizzle Postgres, the PostgreSQL driver that ships inside `drizzle-orm`.
 
 For detailed instructions on creating a PlanetScale Postgres database and obtaining credentials, see the [PlanetScale Postgres documentation](https://planetscale.com/docs/postgres/tutorials/planetscale-postgres-drizzle).
 
 <FileStructure/>
 
-#### Step 1 - Install **node-postgres** package
-<InstallPackages lib='pg' devlib=' @types/pg'/>
+#### Step 1 - Install packages
+<InstallPackages/>
 
 #### Step 2 - Setup connection variables
 
@@ -74,7 +73,7 @@ You can obtain your connection credentials from the PlanetScale dashboard by nav
 
 #### Step 7 - Query the database
 
-<QueryDatabase dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable'/>
+<QueryDatabase dialect='postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' closeClient/>
 
 #### Step 8 - Run index.ts file
 
@@ -90,4 +89,4 @@ You can obtain your connection credentials from the PlanetScale dashboard by nav
 
 #### Step 11 - Query the database with a new field (optional)
 
-<QueryDatabaseUpdated dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' />
+<QueryDatabaseUpdated dialect='postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' closeClient />

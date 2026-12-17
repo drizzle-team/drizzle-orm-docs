@@ -21,21 +21,20 @@ import UpdateSchema from '@mdx/get-started/postgresql/UpdateSchema.mdx';
   - **dotenv** - package for managing environment variables - [read here](https://www.npmjs.com/package/dotenv)
   - **tsx** - package for running TypeScript files - [read here](https://tsx.hirok.io/)
   - **Appwrite Postgres** - native PostgreSQL database by Appwrite - [read here](https://appwrite.io/docs/products/databases/postgresql)
-  - **node-postgres** - package for querying your PostgreSQL database - [read here](https://node-postgres.com/)
 </Prerequisites>
 
 <Callout title='Appwrite also offers MySQL' type='info'>
 Looking for MySQL? Check out our [Appwrite MySQL guide](/docs/get-started/appwrite-mysql-existing)
 </Callout>
 
-Appwrite offers dedicated, native PostgreSQL databases that you connect to directly over TLS. There is no Appwrite-specific driver, so this guide uses the standard `node-postgres` driver.
+Appwrite offers dedicated, native PostgreSQL databases that you connect to directly over TLS. There is no Appwrite-specific driver, so this guide uses Drizzle Postgres, the PostgreSQL driver that ships inside `drizzle-orm`.
 
 For detailed instructions on creating an Appwrite Postgres database, see the [Appwrite PostgreSQL documentation](https://appwrite.io/docs/products/databases/postgresql).
 
 <FileStructure/>
 
-#### Step 1 - Install **node-postgres** package
-<InstallPackages lib='pg' devlib=' @types/pg'/>
+#### Step 1 - Install packages
+<InstallPackages/>
 
 #### Step 2 - Setup connection variables
 
@@ -67,7 +66,7 @@ You can obtain your connection string from the Appwrite Console by opening your 
 
 #### Step 7 - Query the database
 
-<QueryDatabase dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable'/>
+<QueryDatabase dialect='postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' closeClient/>
 
 #### Step 8 - Run index.ts file
 
@@ -83,4 +82,4 @@ You can obtain your connection string from the Appwrite Console by opening your 
 
 #### Step 11 - Query the database with a new field (optional)
 
-<QueryDatabaseUpdated dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' />
+<QueryDatabaseUpdated dialect='postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' closeClient />

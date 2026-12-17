@@ -27,16 +27,14 @@ import SetupEnv from '@mdx/get-started/SetupEnv.mdx';
   - **Neon** - serverless Postgres platform - [read here](https://neon.tech/docs/introduction)
 </Prerequisites>
 
-Drizzle has native support for Neon connections with the `neon-http` and `neon-websockets` drivers. These use the **neon-serverless** driver under the hood.  
+This guide uses Drizzle Postgres, the PostgreSQL driver that ships inside `drizzle-orm`, so you don't install a separate driver package. It connects to Neon over HTTP or WebSockets, so you can query Neon from serverless environments without TCP. Querying over HTTP is faster for single, non-interactive transactions.  
   
-With the `neon-http` and `neon-websockets` drivers, you can access a Neon database from serverless environments over HTTP or WebSockets instead of TCP. Querying over HTTP is faster for single, non-interactive transactions.  
-  
-If you need session or interactive transaction support, or a fully compatible drop-in replacement for the `pg` driver, you can use the WebSocket-based `neon-serverless` driver. You can connect to a Neon database directly using [Postgres](/docs/get-started/postgresql-new)
+If you need session or interactive transaction support, use WebSockets. You can also connect to a Neon database over TCP, as in the [PostgreSQL guide](/docs/get-started/postgresql-new).
 
 <FileStructure/>
 
-#### Step 1 - Install **@neondatabase/serverless** package
-<InstallPackages lib='@neondatabase/serverless'/>
+#### Step 1 - Install packages
+<InstallPackages/>
 
 #### Step 2 - Setup connection variables
 
@@ -60,7 +58,7 @@ If you need session or interactive transaction support, or a fully compatible dr
 
 #### Step 7 - Seed and Query the database
 
-<QueryDatabase dialect='neon-http' env_variable='DATABASE_URL'/>
+<QueryDatabase dialect='postgres/neon-http' env_variable='DATABASE_URL' closeClient/>
 
 #### Step 8 - Run index.ts file
 
