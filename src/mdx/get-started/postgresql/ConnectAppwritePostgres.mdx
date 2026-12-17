@@ -22,5 +22,5 @@ const db = drizzle({ client: pool });
 <Callout title='Connection ports' type='info'>
 Appwrite Postgres supports two connection ports on the same hostname:
 - **Port 5432** — Direct connection to the PostgreSQL engine. Use it for Drizzle Kit migrations and introspection.
-- **Port 6432** — Connection via the [connection pooler](https://appwrite.io/docs/products/databases/postgresql/connection-pooling) in transaction mode. Recommended for serverless and edge environments. The Drizzle Postgres driver detects it and turns off prepared statements. See the [Appwrite Postgres connection guide](/docs/connect-appwrite-postgres#connection-pooling-for-serverless) for details.
+- **Port 6432** — Connection via the [connection pooler](https://appwrite.io/docs/products/databases/postgresql/connection-pooling) in transaction mode. Recommended for serverless and edge environments. Drizzle detects it and turns off prepared statements. See the [Appwrite Postgres connection guide](/docs/connect-appwrite-postgres#connection-pooling-for-serverless) for details.
 </Callout>

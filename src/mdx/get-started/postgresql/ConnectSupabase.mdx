@@ -20,5 +20,5 @@ const db = drizzle({ client: pool });
 ```
 
 <Callout title='tips'>
-Supabase's connection pooler (described [here](https://supabase.com/docs/guides/database/connecting-to-postgres#connection-pooler)) runs "Transaction" pool mode on port `6543`, which does not support prepared statements. The Drizzle Postgres driver detects this port and turns them off, so the same code works with the pooled and the direct connection string.
+Supabase's connection pooler (described [here](https://supabase.com/docs/guides/database/connecting-to-postgres#connection-pooler)) runs "Transaction" pool mode on port `6543`, which does not support prepared statements. Drizzle detects this port and turns them off, so the same code works with the pooled and the direct connection string.
 </Callout>
