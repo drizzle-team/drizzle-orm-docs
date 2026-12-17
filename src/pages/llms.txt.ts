@@ -1,6 +1,6 @@
 // https://llmstxthub.com/guides/getting-started-llms-txt
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
+import { getDocs } from "@/docs-collection";
 
 import {
   description,
@@ -14,13 +14,7 @@ export const GET: APIRoute = async ({ url }) => {
   // Create the LLMS
   let llms = `# ${title}\n\n> ${description}\n`;
 
-  const docCollection = await getCollection("docs", (entry) => {
-    return {
-      slug: entry.slug,
-      body: entry.body,
-      data: entry.data,
-    };
-  });
+  const docCollection = await getDocs();
 
   // Get all meta files
   const metaFiles = import.meta.glob("../content/**/_meta.json");
@@ -95,10 +89,10 @@ export const GET: APIRoute = async ({ url }) => {
     // if the slug is an array, it means its a section
     if (Array.isArray(slug)) {
       const collectionEntry = docCollection.find(
-        (entry) => slug[0] === entry.slug,
+        (entry) => slug[0] === entry.id,
       );
       // Find title in the body
-      const findTitle = collectionEntry?.body.match(/^# (.+)/gm);
+      const findTitle = collectionEntry?.body?.match(/^# (.+)/gm);
       if (findTitle) {
         const sectionTitle = findTitle[0].replace("# ", "");
         llms += `- [${sectionTitle}](${getUrl(slug[0])})\n`;
@@ -129,7 +123,7 @@ export const GET: APIRoute = async ({ url }) => {
   llms += `- [Guides](${getUrl("guides")})\n`;
   guidesSlugs.forEach((slug) => {
     const collectionEntry = docCollection.find(
-      (entry) => slug[0] === entry.slug,
+      (entry) => slug[0] === entry.id,
     );
     const guideTitle = collectionEntry?.data.title;
     const guideSlug = collectionEntry?.data.slug || slug[0];
@@ -145,7 +139,7 @@ export const GET: APIRoute = async ({ url }) => {
   // Tutorials
   llms += `\n## Tutorials\n\n`;
 
-  const tutorialsEntries = docCollection.filter((entry) => entry.slug.includes("tutorials"));
+  const tutorialsEntries = docCollection.filter((entry) => entry.id.includes("tutorials"));
 
   // Main Tutorials page
   llms += `- [Tutorials](${getUrl("tutorials")})\n`;
@@ -153,7 +147,7 @@ export const GET: APIRoute = async ({ url }) => {
   tutorialsEntries.forEach((entry) => {
     const tutorialTitle = entry.data.title;
     // Tutorial slug has group name as prefix, so we need to remove it to get the correct slug
-    const tutorialsSlug = "tutorials/" + entry.slug.split("/").at(-1);
+    const tutorialsSlug = "tutorials/" + entry.id.split("/").at(-1);
     if (tutorialTitle) {
       llms += `- [${tutorialTitle}](` + getUrl(tutorialsSlug) + `)\n`;
     }

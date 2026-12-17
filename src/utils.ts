@@ -1,5 +1,5 @@
 import type { IHeading, TreeNode } from "@/types";
-import { getCollection } from "astro:content";
+import { getDocs } from "@/docs-collection";
 import { resolveDocsDialectFromSlug } from "./dialect-docs";
 
 export const addNofollowToExternalLinks = (html: string): string => {
@@ -99,8 +99,9 @@ export const getContentTree = async (props: ContentTreeProps) => {
   );
   // Read paths from the collection: globbing the .mdx files would pull every
   // page into any bundle that imports this module.
-  const mdxPaths = (await getCollection("docs")).map(
-    (entry) => `./content/docs/${entry.id}`,
+  const mdxPaths = (await getDocs()).map(
+    // filePath is relative to the project root, e.g. src/content/docs/pg/connect-neon.mdx
+    (entry) => `./${entry.filePath!.replace(/^src\//, "")}`,
   );
   const subDirSlug = extractSubDirFromSlug(props.slug || "");
   const currentDialect = resolveDocsDialectFromSlug(props.slug || "");

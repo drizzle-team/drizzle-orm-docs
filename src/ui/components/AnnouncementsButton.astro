@@ -5,7 +5,9 @@ interface Props {
 
 const { isAccent } = Astro.props;
 const { pathname } = Astro.url;
-const posts = await Astro.glob("../../content/announcements/*.md");
+const posts = Object.values(
+  import.meta.glob<any>("../../content/announcements/*.md", { eager: true }),
+);
 
 
 const newestPost = posts.reduce(

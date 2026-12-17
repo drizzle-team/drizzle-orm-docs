@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { getDocs } from "@/docs-collection";
 
 import {
   defaultDocsDialect,
@@ -16,9 +16,9 @@ import pgMeta from "@/content/docs/pg/_meta.json";
 import singlestoreMeta from "@/content/docs/singlestore/_meta.json";
 import sqliteMeta from "@/content/docs/sqlite/_meta.json";
 
-const allDocsEntries = await getCollection("docs");
+const allDocsEntries = await getDocs();
 const docsEntrySlugs = new Set<string>(
-  allDocsEntries.map((entry) => entry.slug),
+  allDocsEntries.map((entry) => entry.id),
 );
 const metaByDialect = {
   pg: pgMeta,
@@ -68,7 +68,7 @@ docsDialectIds.forEach((dialectId) => {
 });
 
 allDocsEntries.forEach((entry) => {
-  const [maybeDialect, ...slugParts] = entry.slug.split("/");
+  const [maybeDialect, ...slugParts] = entry.id.split("/");
 
   if (isDocsDialectId(maybeDialect) && slugParts.length > 0) {
     addDocSearchPath(
@@ -78,14 +78,14 @@ allDocsEntries.forEach((entry) => {
     return;
   }
 
-  const rootPath = `/docs/${entry.slug}`;
-  const rootPathDialect = getRootDocsPathDialect(entry.slug);
+  const rootPath = `/docs/${entry.id}`;
+  const rootPathDialect = getRootDocsPathDialect(entry.id);
   if (rootPathDialect) {
     addDocSearchPath(rootPathDialect, rootPath);
     return;
   }
 
-  if (docsEntrySlugs.has(`${defaultDocsDialect}/${entry.slug}`)) {
+  if (docsEntrySlugs.has(`${defaultDocsDialect}/${entry.id}`)) {
     addDocSearchPath(defaultDocsDialect, rootPath);
     return;
   }
@@ -95,7 +95,7 @@ allDocsEntries.forEach((entry) => {
 
 dialectRelatedFolder.forEach((folder) => {
   const folderEntries = allDocsEntries.filter((entry) =>
-    entry.slug.startsWith(`${folder}/`),
+    entry.id.startsWith(`${folder}/`),
   );
 
   docsDialectIds.forEach((dialectId) => {
@@ -105,7 +105,7 @@ dialectRelatedFolder.forEach((folder) => {
 
     const routePrefix = getRoutePrefix(dialectId);
     folderEntries.forEach((entry) =>
-      addDocSearchPath(dialectId, `${routePrefix}/${entry.slug}`),
+      addDocSearchPath(dialectId, `${routePrefix}/${entry.id}`),
     );
   });
 });
