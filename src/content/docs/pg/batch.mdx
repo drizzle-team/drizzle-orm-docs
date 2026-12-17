@@ -1,3 +1,6 @@
+import Callout from '@mdx/Callout.astro';
+import Section from '@mdx/Section.astro';
+
 # `.batch()`
 
 `db.batch()` runs all statements in one transaction. If one statement fails, PostgreSQL rolls back the whole batch.
@@ -21,7 +24,33 @@ const response = await db.batch([
 console.log(response[0]); // [{ stock: 20 }] if the product started at zero
 ```
 
-The driver sends the batch in one round trip and returns results in input order.
+Drizzle wraps the statements in `BEGIN` and `COMMIT`, pipelines them in one round trip, and returns results in input order.
+
+<Callout collapsed="How a batch runs">
+Drizzle writes `BEGIN`, every statement and `COMMIT` to the connection without waiting for each reply, then reads the replies in order. The batch costs one network round trip, however many statements it has.
+
+<Section>
+```
+┌──────────────────────────┐
+│ ~ db.batch([...])        │
+└─┬────────────────────────┘
+  │                                                ┌──────────────────────┐
+  └ Pipeline in one round trip:                    │                      │
+      BEGIN                                   ---> │                      │
+      UPDATE "products" SET ...               ---> │                      │
+      INSERT INTO "stock_receipts" ...        ---> │       DATABASE       │
+      COMMIT                                  ---> │                      │
+                                                   │                      │
+  ┌ Results in input order                 <------ │                      │
+  │                                                │                      │
+  │                                                └──────────────────────┘
+  v
+  response
+```
+</Section>
+
+If the `INSERT` fails, PostgreSQL doesn't run the statements after it and turns `COMMIT` into a rollback, so the stock update is undone too. `db.batch()` then rejects with the error.
+</Callout>
 
 ## Transaction options
 
