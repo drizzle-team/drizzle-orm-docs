@@ -22,12 +22,10 @@ For PlanetScale MySQL, see the [PlanetScale MySQL connection guide](/docs/mysql/
 With Drizzle ORM you can connect to PlanetScale Postgres using:
 
 - Drizzle Postgres, the driver that ships inside `drizzle-orm`
-- The `node-postgres` driver, see [Other drivers](#other-drivers)
-- The `@neondatabase/serverless` driver for serverless environments, see [Other drivers](#other-drivers)
+- The [`node-postgres`](#node-postgres) driver
+- The [`@neondatabase/serverless`](#neon-serverless-driver) driver for serverless environments
 
 For detailed instructions on creating a PlanetScale Postgres database and obtaining credentials, see the [PlanetScale Postgres documentation](https://planetscale.com/docs/postgres/tutorials/planetscale-postgres-drizzle).
-
-## Drizzle Postgres driver
 
 #### Step 1 - Install packages
 
@@ -70,11 +68,9 @@ const result = await db.execute('select 1');
 
 Drizzle Postgres detects PlanetScale's PgBouncer on port `6432`. PlanetScale's PgBouncer keeps prepared statements and accepts pipelined queries, so the driver keeps both on.
 
-## Other drivers
-
 ### node-postgres
 
-The [Drizzle Postgres driver](#drizzle-postgres-driver) connects without the `pg` package.
+Drizzle Postgres, shown at the top of this page, connects without the `pg` package.
 
 #### Step 1 - Install packages
 

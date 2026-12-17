@@ -17,15 +17,13 @@ import WhatsNextPostgres from "@mdx/WhatsNextPostgres.astro";
 - Drizzle PostgreSQL drivers - [docs](/docs/get-started-postgresql)
 </Prerequisites>
 
-Appwrite offers dedicated, native PostgreSQL databases that you connect to directly over TLS. There is no Appwrite-specific driver or abstraction layer, so you connect the same way you would to any PostgreSQL server: with Drizzle Postgres, the driver that ships inside `drizzle-orm`, or with [`node-postgres`](https://node-postgres.com/) or [`postgres.js`](https://github.com/porsager/postgres) (see [Other drivers](#other-drivers)).
+Appwrite offers dedicated, native PostgreSQL databases that you connect to directly over TLS. There is no Appwrite-specific driver or abstraction layer, so you connect the same way you would to any PostgreSQL server: with Drizzle Postgres, the driver that ships inside `drizzle-orm`, or with [`node-postgres`](#node-postgres-and-postgresjs) or [`postgres.js`](#node-postgres-and-postgresjs).
 
 To get your connection string, open your database in the Appwrite Console and click **Credentials**. The **Drizzle** tab contains a ready-made snippet, and the **DSN** and **.env** tabs contain the raw connection string. You can also fetch it from the Appwrite API with `postgresql.get()`. The connection string already includes `sslmode=require`, so no extra TLS configuration is needed.
 
 ```env
 DATABASE_URL="postgresql://admin:<password>@db-<hash>.<region>.appwrite.center:5432/<database>?sslmode=require"
 ```
-
-## Drizzle Postgres driver
 
 #### Step 1 - Install packages
 <Npm>
@@ -82,9 +80,9 @@ The pooler defaults to **transaction mode**, which does not keep a backend conne
 
 If you rely on advisory locks, `LISTEN`/`NOTIFY`, temporary tables or `SET LOCAL`, switch the pooler to session mode or use the direct port.
 
-## Other drivers
+### node-postgres and postgres.js
 
-You can also connect with `node-postgres` or `postgres.js`. The [Drizzle Postgres driver](#drizzle-postgres-driver) connects without these packages.
+You can also connect with [`node-postgres`](https://node-postgres.com/) or [`postgres.js`](https://github.com/porsager/postgres). Drizzle Postgres, shown at the top of this page, connects without these packages.
 
 #### Step 1 - Install packages
 <CodeTabs items={["node-postgres (pg)", "postgres.js"]}>
