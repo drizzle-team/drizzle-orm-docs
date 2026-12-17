@@ -1,16 +1,16 @@
 ---
-import { getCollection } from "astro:content";
+import { getDocs } from "@/docs-collection";
 
 import guideMap from "@/content/docs/guides/_map.json";
 
-const guides = await getCollection("docs", ({ id }) =>
+const guides = await getDocs(({ id }) =>
   id.startsWith("guides/"),
 );
 
 const sortedGuides: typeof guides = [];
 
 guideMap.forEach((key) => {
-  const guide = guides.find((g) => g.slug.endsWith(key[0]));
+  const guide = guides.find((g) => g.id.endsWith(key[0]));
   if (guide) {
     sortedGuides.push(guide);
   }
@@ -27,7 +27,7 @@ guideMap.forEach((key) => {
     sortedGuides.map((guide) => {
       return (
         <div class="guides__item">
-          <a class="guides__item_link" href={`./${guide.slug}`}>
+          <a class="guides__item_link" href={`./${guide.id}`}>
             {guide.data.title}
           </a>
         </div>

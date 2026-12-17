@@ -1,6 +1,6 @@
 ---
 import GlobalStyles from "@components/GlobalStyles.astro";
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 interface Props {
   title: string;
   description?: string;
@@ -24,7 +24,7 @@ const robots = !isProd ? "noindex,nofollow" : noindex ? "noindex,follow" : "inde
   <meta charset="UTF-8" />
   <meta name="robots" content={robots} />
   <link rel="sitemap" href="/sitemap-index.xml" />
-  <ViewTransitions />
+  <ClientRouter />
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1.0, viewport-fit=cover"
