@@ -5,6 +5,7 @@ import Callout from '@mdx/Callout.astro';
 import Steps from '@mdx/Steps.astro';
 import AnchorCards from '@mdx/AnchorCards.astro';
 import Prerequisites from "@mdx/Prerequisites.astro";
+import CodeTabs from "@mdx/CodeTabs.astro";
 import WhatsNextPostgres from "@mdx/WhatsNextPostgres.astro";
 
 # Drizzle \<\> Vercel Postgres
@@ -12,23 +13,23 @@ import WhatsNextPostgres from "@mdx/WhatsNextPostgres.astro";
 <Prerequisites>
 - Database [connection basics](/docs/connect-overview) with Drizzle
 - Vercel Postgres database - [website](https://vercel.com/docs/storage/vercel-postgres)
-- Vercel Postgres driver - [docs](https://vercel.com/docs/storage/vercel-postgres/sdk) & [GitHub](https://github.com/vercel/storage/tree/main/packages/postgres)
 - Drizzle PostgreSQL drivers - [docs](/docs/get-started-postgresql)
 </Prerequisites>
 
 According to their **[official website](https://vercel.com/docs/storage/vercel-postgres)**,
 Vercel Postgres is a serverless SQL database designed to integrate with Vercel Functions.
 
-Drizzle ORM natively supports both **[@vercel/postgres](https://vercel.com/docs/storage/vercel-postgres)** serverless
-driver with `drizzle-orm/vercel-postgres` package and **[`postgres`](#postgresjs)** or **[`pg`](#node-postgres)**
-drivers to access Vercel Postgres through `postgesql://`
+Connect with Drizzle Postgres, the driver that ships inside `drizzle-orm`. You can also use the 
+**[@vercel/postgres](https://vercel.com/docs/storage/vercel-postgres)** driver, see [Other drivers](#other-drivers).
 
 Check out the official **[Vercel Postgres + Drizzle](https://vercel.com/docs/storage/vercel-postgres/using-an-orm#drizzle)** docs.
+
+## Drizzle Postgres driver
 
 #### Step 1 - Install packages
 
 <Npm>
- drizzle-orm@rc @vercel/postgres
+ drizzle-orm@rc
  -D drizzle-kit@rc
 </Npm>
 
@@ -37,6 +38,47 @@ Check out the official **[Vercel Postgres + Drizzle](https://vercel.com/docs/sto
 Setup a project according to the **[official docs.](https://vercel.com/docs/storage/vercel-postgres/quickstart)** 
 
 #### Step 3 - Initialize the driver and make a query
+
+<CodeTabs items={["TCP", "HTTP"]}>
+```typescript copy
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle(process.env.POSTGRES_URL!);
+
+const result = await db.execute('select 1');
+```
+```typescript copy
+import { drizzle } from 'drizzle-orm/postgres/neon-http';
+
+const db = drizzle(process.env.POSTGRES_URL!);
+
+const result = await db.execute('select 1');
+```
+</CodeTabs>
+
+Use TCP in Vercel Functions on the Node.js runtime. On Vercel, Drizzle Postgres treats the connection as pooled and turns off prepared statements. 
+Use HTTP where TCP is not available, such as the Edge runtime. Vercel Postgres databases run on Neon, so for WebSockets and more options see [Neon](/docs/connect-neon).
+
+## Other drivers
+
+### @vercel/postgres
+
+<Prerequisites>
+- Vercel Postgres driver - [docs](https://vercel.com/docs/storage/vercel-postgres/sdk) & [GitHub](https://github.com/vercel/storage/tree/main/packages/postgres)
+</Prerequisites>
+
+Drizzle ORM natively supports the **[@vercel/postgres](https://vercel.com/docs/storage/vercel-postgres)** serverless
+driver with the `drizzle-orm/vercel-postgres` package. 
+The [Drizzle Postgres driver](#drizzle-postgres-driver) connects without this package.
+
+#### Step 1 - Install packages
+
+<Npm>
+ drizzle-orm@rc @vercel/postgres
+ -D drizzle-kit@rc
+</Npm>
+
+#### Step 2 - Initialize the driver and make a query
 
 ```typescript copy
 import { drizzle } from 'drizzle-orm/vercel-postgres';
@@ -61,9 +103,8 @@ With **[@vercel/postgres](https://vercel.com/docs/storage/vercel-postgres)** sev
 you can access Vercel Postgres from either serverful or serverless environments with no TCP available,
 like Cloudflare Workers, through websockets.  
   
-If you're about to use Vercel Postgres from a _serverfull_ environment, you can do it
-either with `@vercel/postgres` or directly access the DB through `postgesql://` with 
-either **[`postgres`](#postgresjs)** or **[`pg`](#node-postgres)**.
+If you're about to use Vercel Postgres from a _serverfull_ environment, you can also access the DB 
+through `postgresql://` with **[`node-postgres` or `postgres.js`](/docs/get-started-postgresql#other-drivers)**.
 
 #### What's next?
 
