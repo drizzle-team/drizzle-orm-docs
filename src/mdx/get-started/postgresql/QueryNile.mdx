@@ -2,7 +2,7 @@ import CodeWithProps from "@mdx/CodeWithProps.astro";
 
 Let's **update** the `src/index.ts` file with queries to create, read, update, and delete tenants and todos.
 
-<CodeWithProps dialect='node-postgres' env_variable='NILEDB_URL'>
+<CodeWithProps dialect='postgres' env_variable='NILEDB_URL'>
 ```typescript copy filename="src/index.ts"
 import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/$dialect$';
@@ -54,6 +54,6 @@ async function main() {
   console.log('Todo deleted!')
 }
 
-main();
+main().finally(() => db.$client.end());
 ```
 </CodeWithProps>

@@ -21,12 +21,60 @@ For PlanetScale MySQL, see the [PlanetScale MySQL connection guide](/docs/mysql/
 
 With Drizzle ORM you can connect to PlanetScale Postgres using:
 
-- The standard `node-postgres` driver
-- The `@neondatabase/serverless` driver for serverless environments
+- Drizzle Postgres, the driver that ships inside `drizzle-orm`
+- The `node-postgres` driver, see [Other drivers](#other-drivers)
+- The `@neondatabase/serverless` driver for serverless environments, see [Other drivers](#other-drivers)
 
 For detailed instructions on creating a PlanetScale Postgres database and obtaining credentials, see the [PlanetScale Postgres documentation](https://planetscale.com/docs/postgres/tutorials/planetscale-postgres-drizzle).
 
-## node-postgres
+## Drizzle Postgres driver
+
+#### Step 1 - Install packages
+
+<Npm>
+ drizzle-orm@rc
+ -D drizzle-kit@rc
+</Npm>
+
+#### Step 2 - Initialize the driver and make a query
+
+<CodeTabs items={["Connection URL", "With config", "With existing pool"]}>
+```typescript copy
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle(process.env.DATABASE_URL!);
+
+const result = await db.execute('select 1');
+```
+```typescript copy
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle({
+  connection: {
+    url: process.env.DATABASE_URL!,
+    ssl: 'verify-full',
+  },
+});
+
+const result = await db.execute('select 1');
+```
+```typescript copy
+import { drizzle, createPool } from 'drizzle-orm/postgres';
+
+const pool = createPool(process.env.DATABASE_URL!);
+const db = drizzle({ client: pool });
+
+const result = await db.execute('select 1');
+```
+</CodeTabs>
+
+Drizzle Postgres detects PlanetScale's PgBouncer on port `6432`. PlanetScale's PgBouncer keeps prepared statements and accepts pipelined queries, so the driver keeps both on.
+
+## Other drivers
+
+### node-postgres
+
+The [Drizzle Postgres driver](#drizzle-postgres-driver) connects without the `pg` package.
 
 #### Step 1 - Install packages
 
@@ -73,7 +121,7 @@ const result = await db.execute("select 1");
 
 </CodeTabs>
 
-## Neon serverless driver
+### Neon serverless driver
 
 PlanetScale Postgres also supports connections via the [Neon serverless driver](https://planetscale.com/docs/postgres/connecting/neon-serverless-driver). This is a good option for serverless environments like Vercel Functions, Cloudflare Workers, or AWS Lambda.
 

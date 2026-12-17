@@ -19,6 +19,43 @@ import CodeTabs from "@mdx/CodeTabs.astro";
 
 Checkout official **[Xata + Drizzle](https://xata.io/documentation/quickstarts/drizzle)** docs.
 
+Connect with Drizzle Postgres, the driver that ships inside `drizzle-orm`. You can also use `postgres.js`, see [Other drivers](#other-drivers).
+
+## Drizzle Postgres driver
+
+#### Step 1 - Install packages
+
+<Npm>
+ drizzle-orm@rc
+ -D drizzle-kit@rc
+</Npm>
+
+#### Step 2 - Initialize the driver and make a query
+
+```typescript copy filename="index.ts"
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle(process.env.DATABASE_URL!);
+
+const allUsers = await db.select().from(...);
+```
+
+If you need to provide your existing pool:
+```typescript copy filename="index.ts"
+import { drizzle, createPool } from 'drizzle-orm/postgres';
+
+const pool = createPool(process.env.DATABASE_URL!);
+const db = drizzle({ client: pool });
+
+const allUsers = await db.select().from(...);
+```
+
+## Other drivers
+
+### postgres.js
+
+The [Drizzle Postgres driver](#drizzle-postgres-driver) connects without the `postgres` package.
+
 #### Step 1 - Install packages
 
 <Npm>

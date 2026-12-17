@@ -29,8 +29,8 @@ import SetupEnv from '@mdx/get-started/SetupEnv.mdx';
 
 <FileStructure/>
 
-#### Step 1 - Install **postgres** package
-<InstallPackages lib='postgres'/>
+#### Step 1 - Install packages
+<InstallPackages/>
 
 #### Step 2 - Setup connection variables
 
@@ -56,7 +56,7 @@ You can obtain a connection string by following the [Xata documentation](https:/
 
 #### Step 7 - Seed and Query the database
 
-<QueryDatabase dialect='postgres-js' env_variable='DATABASE_URL'/>
+<QueryDatabase dialect='postgres' env_variable='DATABASE_URL' closeClient/>
 
 #### Step 8 - Run index.ts file
 

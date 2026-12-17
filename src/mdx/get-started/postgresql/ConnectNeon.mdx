@@ -1,22 +1,22 @@
 import Callout from '@mdx/Callout.astro';
 import CodeTabs from "@mdx/CodeTabs.astro";
-import Section from "@mdx/Section.astro";
 
 Create a `index.ts` file in the `src` directory and initialize the connection:
 
-```typescript
-import { drizzle } from 'drizzle-orm/neon-http';
+<CodeTabs items={["Neon HTTP", "Neon WebSockets"]}>
+```typescript copy
+import 'dotenv/config';
+import { drizzle } from 'drizzle-orm/postgres/neon-http';
 
-const db = drizzle(process.env.DATABASE_URL);
+const db = drizzle(process.env.DATABASE_URL!);
 ```
+```typescript copy
+import 'dotenv/config';
+import { drizzle } from 'drizzle-orm/postgres/neon-ws';
 
-If you need a synchronous connection, you can use our additional connection API, 
-where you specify a driver connection and pass it to the Drizzle instance.
-
-```typescript
-import { neon } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-http';
-
-const sql = neon(process.env.DATABASE_URL!);
-const db = drizzle({ client: sql });
+const db = drizzle(process.env.DATABASE_URL!);
 ```
+</CodeTabs>
+
+This guide uses Neon HTTP. Use Neon WebSockets when you need interactive transactions. 
+WebSockets use the global `WebSocket` of Node.js 22, Bun, Deno and Cloudflare Workers. For Node.js 20 and other options, see [Drizzle \<\> Neon](/docs/connect-neon).

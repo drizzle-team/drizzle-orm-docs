@@ -2,33 +2,29 @@ import CodeTabs from "@mdx/CodeTabs.astro";
 
 Create a `index.ts` file in the `src` directory and initialize the connection:
 
-<CodeTabs items={["node-postgres", "node-postgres with config", "your node-postgres driver"]}>
+<CodeTabs items={["Connection URL", "With config", "With existing pool"]}>
 ```typescript copy
 import 'dotenv/config';
-import { drizzle } from 'drizzle-orm/node-postgres';
+import { drizzle } from 'drizzle-orm/postgres';
 
 const db = drizzle(process.env.DATABASE_URL!);
 ```
 ```typescript copy
 import 'dotenv/config';
-import { drizzle } from 'drizzle-orm/node-postgres';
+import { drizzle } from 'drizzle-orm/postgres';
 
-// You can specify any property from the node-postgres connection options
-const db = drizzle({ 
-  connection: { 
-    connectionString: process.env.DATABASE_URL!,
-    ssl: true
-  }
+const db = drizzle({
+  connection: {
+    url: process.env.DATABASE_URL!,
+    ssl: 'require',
+  },
 });
 ```
 ```typescript copy
 import 'dotenv/config';
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { drizzle, createPool } from 'drizzle-orm/postgres';
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL!,
-});
+const pool = createPool(process.env.DATABASE_URL!);
 const db = drizzle({ client: pool });
 ```
 </CodeTabs>
