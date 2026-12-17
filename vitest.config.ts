@@ -1,7 +1,8 @@
-// @ts-ignore
-import { defineConfig } from 'vitest/config';
+/// <reference types="vitest" />
+import { getViteConfig } from 'astro/config';
 
-export default defineConfig({
+// getViteConfig lets tests import modules that use astro:* virtual modules.
+export default getViteConfig({
   test: {
     environment: 'happy-dom',
   },

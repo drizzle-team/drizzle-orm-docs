@@ -97,8 +97,8 @@ export const getContentTree = async (props: ContentTreeProps) => {
   const metaFiles = import.meta.glob<{ default: Array<string | string[]> }>(
     "./content/**/_meta.json",
   );
-  // Read paths from the collection: globbing the .mdx files would make vite
-  // compile every page again and bypass the content collection cache.
+  // Read paths from the collection: globbing the .mdx files would pull every
+  // page into any bundle that imports this module.
   const mdxPaths = (await getCollection("docs")).map(
     (entry) => `./content/docs/${entry.id}`,
   );
