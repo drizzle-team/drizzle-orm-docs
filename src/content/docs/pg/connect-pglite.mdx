@@ -22,7 +22,7 @@ It can be used as an ephemeral in-memory database, or with persistence either to
 
 Unlike previous "Postgres in the browser" projects, PGlite does not use a Linux virtual machine - it is simply Postgres in WASM.
 
-Connect with Drizzle Postgres, the driver that ships inside `drizzle-orm`. It runs over PGlite with named statements and pipelining, and gives you [`db.batch()`, `db.pipeline()`, `db.bulkInsert()` and `db.bulkUpdate()`](/docs/batch-api). 
+Connect with Drizzle Postgres, the driver that ships inside `drizzle-orm`. It runs over PGlite with named statements and pipelining, and gives you [`db.batch()`](/docs/batch), [`db.pipeline()`](/docs/pipeline), [`db.bulkInsert()`](/docs/bulk-inserts-updates#bulkinsert) and [`db.bulkUpdate()`](/docs/bulk-inserts-updates#bulkupdate). 
 You can also use the [`drizzle-orm/pglite`](#drizzle-ormpglite) driver.
 
 Run PGlite in process with `drizzle-orm/postgres/pglite`, in memory or in a directory.
