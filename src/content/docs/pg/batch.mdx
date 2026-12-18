@@ -54,9 +54,16 @@ If the `INSERT` fails, PostgreSQL doesn't run the statements after it and turns 
 
 ## Transaction options
 
-Use `isolation` to control which changes from other transactions each query can see.
+Pass transaction options as the second argument. Options you leave out use the server's defaults.
 
-At PostgreSQL's default isolation level, `read committed`, the count can include a product inserted after the list was read. With `repeatable read`, both queries read from the same snapshot. [PostgreSQL transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+| Option | Values | Description |
+| :- | :- | :- |
+| `isolation` | `'read uncommitted'`, `'read committed'`, `'repeatable read'`, `'serializable'` | Which changes from other transactions each query can see. PostgreSQL's default is `read committed`. [Isolation levels](https://www.postgresql.org/docs/current/transaction-iso.html) |
+| `readOnly` | `boolean` | Run a read-only transaction. |
+| `deferrable` | `boolean` | In a read-only `serializable` transaction, wait for a safe snapshot. |
+| `snapshot` | `string` | Import a snapshot exported by another transaction that is still open, for example with `pg_export_snapshot()`. Requires `isolation: 'repeatable read'` or `'serializable'`. [Transaction options](https://www.postgresql.org/docs/current/sql-set-transaction.html) |
+
+In this example, `repeatable read` makes both queries read from the same snapshot. At `read committed`, the count can include a product inserted after the list was read.
 
 ```ts copy
 const [page, total] = await db.batch([
@@ -64,10 +71,6 @@ const [page, total] = await db.batch([
   db.$count(products),
 ], { isolation: 'repeatable read', readOnly: true });
 ```
-
-Set `readOnly: true` to run a read-only transaction. In a read-only `serializable` transaction, `deferrable: true` lets PostgreSQL wait for a safe snapshot.
-
-Use `snapshot` to import a snapshot exported by another transaction that is still open. This requires `repeatable read` or `serializable`. [PostgreSQL transaction options](https://www.postgresql.org/docs/current/sql-set-transaction.html)
 
 ## Metrics
 
