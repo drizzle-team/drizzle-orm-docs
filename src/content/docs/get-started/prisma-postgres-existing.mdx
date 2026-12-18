@@ -20,15 +20,14 @@ import UpdateSchema from '@mdx/get-started/postgresql/UpdateSchema.mdx';
   - **dotenv** - package for managing environment variables - [read here](https://www.npmjs.com/package/dotenv)
   - **tsx** - package for running TypeScript files - [read here](https://tsx.hirok.io/)
   - **Prisma Postgres** - managed PostgreSQL database by Prisma - [read here](https://www.prisma.io/docs/postgres)
-  - **node-postgres** - package for querying your PostgreSQL database - [read here](https://node-postgres.com/)
 </Prerequisites>
 
-Prisma Postgres is a managed PostgreSQL database that you connect to over TLS with a regular connection string. This guide uses the standard `node-postgres` driver. If you prefer `postgres.js`, see the [Prisma Postgres connection guide](/docs/connect-prisma-postgres).
+Prisma Postgres is a managed PostgreSQL database that you connect to over TLS with a regular connection string.
 
 <FileStructure/>
 
-#### Step 1 - Install **node-postgres** package
-<InstallPackages lib='pg' devlib=' @types/pg'/>
+#### Step 1 - Install packages
+<InstallPackages/>
 
 #### Step 2 - Setup connection variables
 
@@ -81,7 +80,7 @@ Every Prisma Postgres database has a `ppg` schema that belongs to the platform. 
 
 #### Step 7 - Query the database
 
-<QueryDatabase dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable'/>
+<QueryDatabase dialect='postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' closeClient/>
 
 #### Step 8 - Run index.ts file
 
@@ -97,4 +96,4 @@ Every Prisma Postgres database has a `ppg` schema that belongs to the platform. 
 
 #### Step 11 - Query the database with a new field (optional)
 
-<QueryDatabaseUpdated dialect='node-postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' />
+<QueryDatabaseUpdated dialect='postgres' env_variable='DATABASE_URL' usersImport='users as usersTable' closeClient />
