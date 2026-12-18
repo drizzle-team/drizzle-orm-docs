@@ -10,18 +10,15 @@ Drizzle sends all statements without waiting for each reply, via 1 database roun
 
 <Section>
 ```
-┌──────────────────────────┐
-│ ~ db.pipeline([...])     │
-└─┬────────────────────────┘
-  │                                               ┌──────────────────────┐
-  └ Pipeline in one round trip:                   │                      │
-      UPDATE "products" ... 'usb-c-cable'  ──┐    │                      │
-      UPDATE "products" ... 'hdmi-cable'   ──┴──> │       DATABASE       │
-                                                  │                      │
-  ┌ Settled results in input order <───────────── │                      │
-  │                                               └──────────────────────┘
-  v
-  [usb, hdmi]
+One at a time: 2 round trips          db.pipeline(): 1 round trip
+
+app                     database      app                     database
+ │ ── UPDATE ... usb-c ─────> │        │ UPDATE ... usb-c ──┐       │
+ │ <─────────────────── ok ── │        │ UPDATE ... hdmi  ──┴─────> │
+ │ ── UPDATE ... hdmi ──────> │        │ <──────────── 2 results ── │
+ │ <─────────────────── ok ── │        v
+ v                                    [usb, hdmi]
+response
 ```
 </Section>
 If the `hdmi-cable` update fails, the `usb-c-cable` update stays committed.

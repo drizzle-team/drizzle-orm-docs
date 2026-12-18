@@ -10,20 +10,19 @@ Drizzle wraps statements with `BEGIN` and `COMMIT` and pipelines them via 1 data
 
 <Section>
 ```
-┌──────────────────────────┐
-│ ~ db.batch([...])        │
-└─┬────────────────────────┘
-  │                                               ┌──────────────────────┐
-  └ Pipeline in one round trip:                   │                      │
-      BEGIN                            ──┐        │                      │
-      UPDATE "products" SET ...        ──┤        │                      │
-      INSERT INTO "stock_receipts" ... ──┤        │       DATABASE       │
-      COMMIT                           ──┴──────> │                      │
-                                                  │                      │
-  ┌ Results in input order <───────────────────── │                      │
-  │                                               └──────────────────────┘
-  v
-  response
+One at a time: 4 round trips          db.batch(): 1 round trip
+
+app                     database      app                     database
+ │ ── BEGIN ────────────────> │        │ BEGIN      ──┐             │
+ │ <─────────────────── ok ── │        │ UPDATE ... ──┤             │
+ │ ── UPDATE ... ───────────> │        │ INSERT ... ──┤             │
+ │ <─────────────────── ok ── │        │ COMMIT     ──┴───────────> │
+ │ ── INSERT ... ───────────> │        │ <──────────── 4 replies ── │
+ │ <─────────────────── ok ── │        v
+ │ ── COMMIT ───────────────> │       response
+ │ <─────────────────── ok ── │
+ v
+response
 ```
 </Section>
 If the `INSERT` fails, PostgreSQL doesn't run the statements after it and turns `COMMIT` into a rollback, so the stock update is undone too. `db.batch()` then rejects with the error.
