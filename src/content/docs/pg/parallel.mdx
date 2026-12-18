@@ -1,10 +1,12 @@
 # `.parallel()`
 
-`db.parallel()` runs independent queries concurrently across the pool. Like [`.pipeline()`](/docs/pipeline), it returns one settled result per query in input order, and a failed query doesn't roll back the others.
-
-It is available on the Drizzle Postgres driver (`drizzle-orm/postgres`) and over [HTTP](#http-connections).
+`drizzle-orm/postgres` drivers let you run independent SQL statements concurrently across the connection pool.
 
 ```ts copy
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle(process.env.DATABASE_URL!);
+
 const [page, total] = await db.parallel([
   db.select().from(products).orderBy(products.sku).limit(25),
   db.$count(products),
@@ -18,7 +20,7 @@ const catalog = {
 };
 ```
 
-When the list and count need the same snapshot, use [`.batch()` with `repeatable read`](/docs/batch#transaction-options).
+Each query returns a settled result in input order. When the list and count need the same snapshot, use [`.batch()` with `repeatable read`](/docs/batch#transaction-options).
 
 ## Prepared queries
 

@@ -3,13 +3,13 @@ import Section from '@mdx/Section.astro';
 
 # `.batch()`
 
-`db.batch()` runs all statements in one transaction. If one statement fails, PostgreSQL rolls back the whole batch.
-
-It is available on the Drizzle Postgres driver (`drizzle-orm/postgres`) and over [HTTP](#http-connections). To let each query commit on its own, use [`.pipeline()`](/docs/pipeline) or [`.parallel()`](/docs/parallel).
-
-In this example, if the insert fails on a unique constraint on `stockReceipts.id`, PostgreSQL rolls back the stock update.
+`drizzle-orm/postgres` drivers let you run several SQL statements in one transaction over one database round trip.
 
 ```ts copy
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle(process.env.DATABASE_URL!);
+
 const sku = 'usb-c-cable';
 const quantity = 20;
 
