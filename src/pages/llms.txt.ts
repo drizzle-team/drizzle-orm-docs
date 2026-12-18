@@ -1,18 +1,30 @@
 // https://llmstxthub.com/guides/getting-started-llms-txt
 import type { APIRoute } from "astro";
 import { getDocs } from "@/docs-collection";
+import { getDocsRoutes } from "@/docs-routes";
 
 import {
   description,
+  llmsDialectFiles,
   title,
 } from "@/data/llms";
 
 export const GET: APIRoute = async ({ url }) => {
-  // Get the URL
-  const getUrl = (path: string) => `${url.origin}/docs/${path}`;
+  // The markdown version of a page. PostgreSQL is the default dialect, so its
+  // pages are served at /docs/<page>, not /docs/pg/<page>.
+  const getUrl = (path: string) => `${url.origin}/docs/${path.replace(/^pg\//, "")}.md`;
+
+  // Only pages that are served; some _meta.json entries now redirect elsewhere.
+  const routeSlugs = new Set((await getDocsRoutes()).map((route) => route.slug));
+  const isPage = (path: string) => routeSlugs.has(`docs/${path.replace(/^pg\//, "")}`);
 
   // Create the LLMS
   let llms = `# ${title}\n\n> ${description}\n`;
+
+  llms += `\n## Full docs\n\nEvery page of one database's docs in a single file.\n\n`;
+  for (const { file, name } of Object.values(llmsDialectFiles)) {
+    llms += `- [${name}](${url.origin}/llms-full/${file}.txt)\n`;
+  }
 
   const docCollection = await getDocs();
 
@@ -87,7 +99,7 @@ export const GET: APIRoute = async ({ url }) => {
     }
 
     // if the slug is an array, it means its a section
-    if (Array.isArray(slug)) {
+    if (Array.isArray(slug) && isPage(slug[0])) {
       const collectionEntry = docCollection.find(
         (entry) => slug[0] === entry.id,
       );
@@ -134,7 +146,7 @@ export const GET: APIRoute = async ({ url }) => {
 
   // Drizzle Studio
   llms += `\n## Drizzle Studio\n\n`;
-  llms += `- [Meet Drizzle Studio](${url.origin}/drizzle-studio/overview)\n`;
+  llms += `- [Meet Drizzle Studio](${url.origin}/drizzle-studio/overview.md)\n`;
 
   // Tutorials
   llms += `\n## Tutorials\n\n`;
