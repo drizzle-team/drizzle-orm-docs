@@ -1,0 +1,26 @@
+import CodeTabs from "@mdx/CodeTabs.astro";
+import Callout from '@mdx/Callout.astro';
+
+Create a `index.ts` file in the `src` directory and initialize the connection:
+
+<CodeTabs items={["Connection URL", "With existing pool"]}>
+```typescript copy
+import 'dotenv/config';
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle(process.env.DATABASE_URL!);
+```
+```typescript copy
+import 'dotenv/config';
+import { drizzle, createPool } from 'drizzle-orm/postgres';
+
+const pool = createPool(process.env.DATABASE_URL!);
+const db = drizzle({ client: pool });
+```
+</CodeTabs>
+
+<Callout title='Connection hosts' type='info'>
+Prisma Postgres exposes the same database on two hosts:
+- **`db.prisma.io`** - Direct connection to PostgreSQL. Use it for Drizzle Kit commands and for long-running servers.
+- **`pooled.db.prisma.io`** - Connection via the [connection pooler](https://www.prisma.io/docs/postgres/database/connection-pooling) in transaction mode. Recommended for serverless and edge environments that open many short-lived connections. Drizzle detects it and turns off prepared statements.
+</Callout>
