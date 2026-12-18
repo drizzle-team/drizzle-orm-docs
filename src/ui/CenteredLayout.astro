@@ -139,7 +139,7 @@ const { title, tree } = await getContentTree({
     </script>
     <script is:inline>
       const changeNpmTab = () => {
-        const packageManagers = ["npm", "yarn", "pnpm", "bun"];
+        const packageManagers = ["npm", "yarn", "pnpm", "bun", "vlt"];
         // @ts-nocheck
         let packageManagerIndex = packageManagers.indexOf(packageManager);
 
@@ -252,7 +252,7 @@ const { title, tree } = await getContentTree({
         const npxSelectResizer = document.querySelector<HTMLDivElement>(
           ".npx-select-resizer",
         );
-        const packageManagers: string[] = ["npm", "yarn", "pnpm", "bun"];
+        const packageManagers: string[] = ["npm", "yarn", "pnpm", "bun", "vlt"];
         let packageManager: string =
           localStorage.getItem("package-manager") || "npm";
         let packageManagerIndex: number =

@@ -209,7 +209,7 @@ const pageHasDialects = Object.keys(dialects).includes(
     </script>
     <script is:inline>
       const changeNpmTab = () => {
-        const packageManagers = ["npm", "yarn", "pnpm", "bun"];
+        const packageManagers = ["npm", "yarn", "pnpm", "bun", "vlt"];
 
         let packageManagerIndex = packageManagers.indexOf(packageManager);
 
@@ -447,7 +447,7 @@ const pageHasDialects = Object.keys(dialects).includes(
         const npxSelectResizer = document.querySelector<HTMLDivElement>(
           ".npx-select-resizer",
         );
-        const packageManagers: string[] = ["npm", "yarn", "pnpm", "bun"];
+        const packageManagers: string[] = ["npm", "yarn", "pnpm", "bun", "vlt"];
         let packageManager: string =
           localStorage.getItem("package-manager") || "npm";
         let packageManagerIndex: number =
