@@ -28,7 +28,8 @@ permissions:
 
 env:
   IS_PRODUCTION: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-  CAN_PREVIEW: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+  # Previews need the Cloudflare token, which forks and unconfigured repositories lack.
+  CAN_PREVIEW: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && secrets.CLOUDFLARE_API_TOKEN != '' }}
 
 jobs:
   build-and-deploy:
