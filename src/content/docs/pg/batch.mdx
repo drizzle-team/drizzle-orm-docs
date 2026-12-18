@@ -13,16 +13,15 @@ Drizzle wraps statements with `BEGIN` and `COMMIT` and pipelines them via 1 data
 ┌──────────────────────────┐
 │ ~ db.batch([...])        │
 └─┬────────────────────────┘
-  │                                                ┌──────────────────────┐
-  └ Pipeline in one round trip:                    │                      │
-      BEGIN                                   ---> │                      │
-      UPDATE "products" SET ...               ---> │                      │
-      INSERT INTO "stock_receipts" ...        ---> │       DATABASE       │
-      COMMIT                                  ---> │                      │
-                                                   │                      │
-  ┌ Results in input order                 <------ │                      │
-  │                                                │                      │
-  │                                                └──────────────────────┘
+  │                                               ┌──────────────────────┐
+  └ Pipeline in one round trip:                   │                      │
+      BEGIN                            ──┐        │                      │
+      UPDATE "products" SET ...        ──┤        │                      │
+      INSERT INTO "stock_receipts" ... ──┤        │       DATABASE       │
+      COMMIT                           ──┴──────> │                      │
+                                                  │                      │
+  ┌ Results in input order <───────────────────── │                      │
+  │                                               └──────────────────────┘
   v
   response
 ```
