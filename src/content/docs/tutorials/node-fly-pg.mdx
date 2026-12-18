@@ -36,10 +36,10 @@ Create an empty directory and add a `package.json` file. The `start` script runs
 
 #### Install packages
 
-Install Drizzle ORM, the `pg` package as the PostgreSQL driver and `tsx` to run TypeScript files directly:
+Install Drizzle ORM and `tsx` to run TypeScript files directly:
 
 ```bash copy
-npm install drizzle-orm@rc pg tsx
+npm install drizzle-orm@rc tsx
 npm install -D drizzle-kit@rc
 ```
 
@@ -112,8 +112,8 @@ The `generate` command creates migration SQL files from your schema. It does not
 Create a `migrate.ts` file. Fly.io runs it before each release. It applies any new migrations and inserts one example row. The fixed `id` and `onConflictDoNothing()` keep later deploys from inserting the row again.
 
 ```typescript copy filename="migrate.ts"
-import { drizzle } from "drizzle-orm/node-postgres";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { drizzle } from "drizzle-orm/postgres";
+import { migrate } from "drizzle-orm/postgres/migrator";
 import { messagesTable } from "./schema";
 
 const db = drizzle(process.env.DATABASE_URL!);
@@ -131,19 +131,18 @@ try {
 
 #### Create the server
 
-Create a `server.ts` file. It listens on port `8080` on all interfaces and returns the example row. The pool settings follow Fly.io's [client recommendations](https://docs.fly.io/postgres/client-configuration) for Managed Postgres. Connections are recycled before Fly.io's proxy closes them during a restart:
+Create a `server.ts` file. It listens on port `8080` on all interfaces and returns the example row. Following Fly.io's [client recommendations](https://docs.fly.io/postgres/client-configuration) for Managed Postgres, the pool closes connections that sit idle for 5 minutes, before Fly.io's proxy closes them:
 
 ```typescript copy filename="server.ts"
 import { createServer } from "node:http";
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
+import { drizzle } from "drizzle-orm/postgres";
 import { messagesTable } from "./schema";
 
 const db = drizzle({
   connection: {
-    connectionString: process.env.DATABASE_URL!,
+    url: process.env.DATABASE_URL!,
     idleTimeoutMillis: 300_000,
-    maxLifetimeSeconds: 600,
   },
 });
 
