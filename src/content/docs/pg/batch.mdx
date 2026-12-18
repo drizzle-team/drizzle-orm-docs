@@ -9,25 +9,8 @@ It is available on the Drizzle Postgres driver (`drizzle-orm/postgres`) and over
 
 In this example, if the insert fails on a unique constraint on `stockReceipts.id`, PostgreSQL rolls back the stock update.
 
-```ts copy
-const sku = 'usb-c-cable';
-const quantity = 20;
-
-const response = await db.batch([
-  db.update(products)
-    .set({ stock: sql`${products.stock} + ${quantity}` })
-    .where(eq(products.sku, sku))
-    .returning({ stock: products.stock }),
-  db.insert(stockReceipts).values({ id: 'receipt-1042', sku, quantity }),
-]);
-
-console.log(response[0]); // [{ stock: 20 }] if the product started at zero
-```
-
-Drizzle wraps the statements in `BEGIN` and `COMMIT`, pipelines them in one round trip, and returns results in input order.
-
-<Callout collapsed="How a batch runs">
-Drizzle writes `BEGIN`, every statement and `COMMIT` to the connection without waiting for each reply, then reads the replies in order. The batch costs one network round trip, however many statements it has.
+<Callout collapsed="How a batch runs over the wire">
+Drizzle wraps statements with `BEGIN` and `COMMIT` and pipelines them via 1 database roundtrip.
 
 <Section>
 ```
@@ -48,9 +31,23 @@ Drizzle writes `BEGIN`, every statement and `COMMIT` to the connection without w
   response
 ```
 </Section>
-
 If the `INSERT` fails, PostgreSQL doesn't run the statements after it and turns `COMMIT` into a rollback, so the stock update is undone too. `db.batch()` then rejects with the error.
 </Callout>
+
+```ts copy
+const sku = 'usb-c-cable';
+const quantity = 20;
+
+const response = await db.batch([
+  db.update(products)
+    .set({ stock: sql`${products.stock} + ${quantity}` })
+    .where(eq(products.sku, sku))
+    .returning({ stock: products.stock }),
+  db.insert(stockReceipts).values({ id: 'receipt-1042', sku, quantity }),
+]);
+
+console.log(response[0]); // [{ stock: 20 }] if the product started at zero
+```
 
 ## Transaction options
 
