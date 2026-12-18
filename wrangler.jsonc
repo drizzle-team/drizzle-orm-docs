@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "drizzle-orm-docs",
+  "compatibility_date": "2026-12-18",
+  // A static site: the Worker serves the Astro build as static assets and has
+  // no script. public/_redirects is copied into dist and applied by Workers.
+  "assets": {
+    "directory": "./dist",
+    // build.format "file" emits docs/foo.html, served at /docs/foo.
+    "html_handling": "auto-trailing-slash",
+    // Serve dist/404.html with a 404 status for unknown paths.
+    "not_found_handling": "404-page"
+  },
+  // Pull request previews from CI (`wrangler preview --name pr-<number>`).
+  "preview_urls": true,
+  "previews": {}
+}

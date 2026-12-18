@@ -1,0 +1,123 @@
+name: Build and deploy
+
+# Builds the docs and deploys them to the drizzle-orm-docs Worker
+# (static assets, see wrangler.jsonc).
+# - push to main: production build, `wrangler deploy`
+# - pull request from this repository: preview build, `wrangler preview`
+#   under the name pr-<number>, with the URL posted on the pull request
+# - pull request from a fork: build only (forks get no repository secrets)
+# - pull request closed: delete its preview
+#
+# Repository secrets: CLOUDFLARE_API_TOKEN (permission "Edit Cloudflare
+# Workers") and CLOUDFLARE_ACCOUNT_ID.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
+  # Let a production deploy finish; replace an outdated preview build.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  IS_PRODUCTION: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+  CAN_PREVIEW: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+
+jobs:
+  build-and-deploy:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # Uses the pnpm version from package.json's packageManager field.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Optimized images, so unchanged images aren't processed again.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro
+          key: astro-${{ github.run_id }}
+          restore-keys: astro-
+
+      - name: Build
+        run: pnpm build
+        env:
+          # Turns on the production site URL, sitemap, prefetch and robots rules.
+          PROD_BUILD: ${{ env.IS_PRODUCTION }}
+
+      - name: Deploy to production
+        if: env.IS_PRODUCTION == 'true'
+        run: pnpm exec wrangler deploy --message "${{ github.sha }}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy preview
+        id: preview
+        if: env.CAN_PREVIEW == 'true'
+        run: |
+          pnpm exec wrangler preview --name "pr-${{ github.event.pull_request.number }}" \
+            --message "${{ github.event.pull_request.head.sha }}" --json > preview.json
+          cat preview.json
+          echo "url=$(jq -r '.preview.urls[0] // empty' preview.json)" >> "$GITHUB_OUTPUT"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Post the preview URL
+        if: steps.preview.outputs.url != ''
+        run: |
+          echo "Preview: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
+          marker='<!-- workers-preview -->'
+          body="$marker
+          Preview: $PREVIEW_URL (updated for $HEAD_SHA)"
+          # Update this workflow's earlier comment instead of adding a new one.
+          id=$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" -f body="$body" > /dev/null
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+
+  delete-preview:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec wrangler preview delete --name "pr-${{ github.event.pull_request.number }}" --skip-confirmation
+        # The pull request may never have had a preview.
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
