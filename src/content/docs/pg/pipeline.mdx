@@ -1,6 +1,28 @@
+import Callout from '@mdx/Callout.astro';
+import Section from '@mdx/Section.astro';
+
 # `.pipeline()`
 
 `drizzle-orm/postgres` drivers let you explicitly pipeline several SQL statements over one database round trip.
+
+<Callout collapsed="How a pipeline runs over the wire">
+Drizzle sends all statements without waiting for each reply, via 1 database roundtrip. Each statement runs in its own transaction.
+
+<Section>
+```
+One at a time: 2 round trips          db.pipeline(): 1 round trip
+
+app                     database      app                     database
+ │ ── UPDATE ... usb-c ─────> │        │ UPDATE ... usb-c ──┬─────> │
+ │ <─────────────────── ok ── │        │ UPDATE ... hdmi  ──┘       │
+ │ ── UPDATE ... hdmi ──────> │        │ <──────────── 2 results ── │
+ │ <─────────────────── ok ── │        v
+ v                                    [usb, hdmi]
+response
+```
+</Section>
+If the `hdmi-cable` update fails, the `usb-c-cable` update stays committed.
+</Callout>
 
 ```ts copy
 import { drizzle } from 'drizzle-orm/postgres';
