@@ -329,8 +329,8 @@
 
   /* SHIKI */
   :root {
-    --astro-code-color-text: #414141;
-    --astro-code-color-background: transparent;
+    --astro-code-foreground: #414141;
+    --astro-code-background: transparent;
     --astro-code-token-constant: #1976d2;
     --astro-code-token-string: #22863a;
     --astro-code-token-comment: #aaa;
@@ -347,7 +347,7 @@
   }
 
   .dark {
-    --astro-code-color-text: #d1d1d1;
+    --astro-code-foreground: #d1d1d1;
     --astro-code-token-constant: #79b8ff;
     --astro-code-token-string: #ffab70;
     --astro-code-token-comment: #6b737c;
@@ -675,7 +675,9 @@
     margin: 6px 0;
   }
 
-  .npm__wrapper pre {
+  /* Must beat `.code-snippet pre` and `.dark .code-snippet pre`, which come
+     later in the bundle. */
+  .npm__wrapper .npm__content .code-snippet pre {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
     border-top: none;

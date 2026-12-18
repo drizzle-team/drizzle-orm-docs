@@ -66,7 +66,7 @@ const wrapCodeBlocks = () =>
     (_, index) =>
       `<figure style="position: relative;" class="${installLines.length === 1 && "one-line-btn-container "} code-snippet lang-shell ${
         index !== 0 ? "hidden" : ""
-      }"><figcaption class="header"></figcaption><pre class="astro-code css-variables" style="background-color:var(--astro-code-color-background);color:var(--astro-code-color-text);overflow-x:auto" tabindex="0" lang="shell"><code>${getInstallCommands(
+      }"><figcaption class="header"></figcaption><pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground);overflow-x:auto" tabindex="0" lang="shell"><code>${getInstallCommands(
         index,
       )}</code></pre>
       ${getCopyButton(index)}

@@ -1,0 +1,46 @@
+# `.pipeline()`
+
+`db.pipeline()` sends queries back-to-back on one connection. Each statement runs in its own transaction, so a failed query doesn't roll back the others.
+
+It is available on the Drizzle Postgres driver (`drizzle-orm/postgres`) and over [HTTP](#http-connections). To commit all queries together or roll them all back, use [`.batch()`](/docs/batch). To run independent queries concurrently across the pool, use [`.parallel()`](/docs/parallel).
+
+```ts copy
+const [usb, hdmi] = await db.pipeline([
+  db.update(products)
+    .set({ stock: 19 })
+    .where(eq(products.sku, 'usb-c-cable'))
+    .returning({ sku: products.sku }),
+  db.update(products)
+    .set({ stock: 8 })
+    .where(eq(products.sku, 'hdmi-cable'))
+    .returning({ sku: products.sku }),
+]);
+
+if (usb.status === 'rejected') console.error(usb.reason);
+if (hdmi.status === 'rejected') console.error(hdmi.reason);
+```
+
+Each query returns a settled result in input order. If the HDMI update fails, `hdmi.reason` contains the error and a successful USB update stays committed. If a SKU is missing, its update succeeds and `value` is an empty array.
+
+## Prepared queries
+
+`db.pipeline()` accepts prepared queries. In this example, call `.prepare()` once and `.bind()` for each SKU.
+
+```ts copy
+const productBySku = db.select().from(products)
+  .where(eq(products.sku, sql.placeholder('sku')))
+  .prepare('product_by_sku');
+
+const [usb, hdmi] = await db.pipeline([
+  productBySku.bind({ sku: 'usb-c-cable' }),
+  productBySku.bind({ sku: 'hdmi-cable' }),
+]);
+
+if (usb.status === 'fulfilled') console.log(usb.value);
+```
+
+## HTTP connections
+
+- `drizzle-orm/postgres/http` supports `pipeline`. It sends the pipeline's queries in one HTTP request.
+- `drizzle-orm/postgres/neon-http` doesn't support `pipeline`.
+- Use `drizzle-orm/postgres` for prepared queries.

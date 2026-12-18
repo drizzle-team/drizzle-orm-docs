@@ -1,16 +1,20 @@
 Create a `index.ts` file in the `src` directory and initialize the connection:
 
 ```typescript copy
-import { drizzle } from 'drizzle-orm/vercel-postgres';
+import 'dotenv/config';
+import { drizzle } from 'drizzle-orm/postgres';
 
-const db = drizzle();
+const db = drizzle(process.env.POSTGRES_URL!);
 ```
 
-If you need to provide your existing driver:
+If you need to provide your existing pool:
 
 ```typescript copy
-import { sql } from '@vercel/postgres';
-import { drizzle } from 'drizzle-orm/vercel-postgres';
+import 'dotenv/config';
+import { drizzle, createPool } from 'drizzle-orm/postgres';
 
-const db = drizzle({ client: sql })
+const pool = createPool(process.env.POSTGRES_URL!);
+const db = drizzle({ client: pool });
 ```
+
+Where TCP is not available, such as the Edge runtime, use HTTP. See [Drizzle \<\> Vercel Postgres](/docs/connect-vercel-postgres).

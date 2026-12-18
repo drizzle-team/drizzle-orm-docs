@@ -1,25 +1,18 @@
 Create a `index.ts` file in the `src` directory and initialize the connection:
 
 ```typescript copy filename="index.ts"
-import { drizzle } from 'drizzle-orm'
+import 'dotenv/config';
+import { drizzle } from 'drizzle-orm/postgres';
 
-async function main() {
-    const db = drizzle('postgres-js', process.env.DATABASE_URL);
-}
-
-main();
+const db = drizzle(process.env.DATABASE_URL!);
 ```
-If you need a synchronous connection, you can use our additional connection API, 
-where you specify a driver connection and pass it to the Drizzle instance.
+
+If you need to provide your existing pool:
 
 ```typescript copy filename="index.ts"
-import { drizzle } from 'drizzle-orm/postgres-js'
-import postgres from 'postgres'
+import 'dotenv/config';
+import { drizzle, createPool } from 'drizzle-orm/postgres';
 
-async function main() {
-    const client = postgres(process.env.DATABASE_URL)
-    const db = drizzle({ client });
-}
-
-main();
+const pool = createPool(process.env.DATABASE_URL!);
+const db = drizzle({ client: pool });
 ```
