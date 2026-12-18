@@ -1,6 +1,6 @@
 import { description, title } from "@/data/llms";
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
+import { getDocs } from "@/docs-collection";
 
 // Pages which live outside of the "docs" content collection
 const standalonePages = import.meta.glob("./drizzle-studio/*.mdx", {
@@ -32,24 +32,19 @@ const toShell = (body: string, command: string) => {
 export const GET: APIRoute = async ({ url }) => {
   let llms = `# ${title}\n\n> ${description}\n\n`;
 
-  const docCollection = await getCollection("docs", (entry) => {
-    return {
-      slug: entry.slug,
-      body: entry.body,
-    }
-  });
+  const docCollection = await getDocs();
 
   docCollection.filter((entry) => {
-    if (entry.slug.includes("latest-releases") || entry.slug.includes("migrate/")) {
+    if (entry.id.includes("latest-releases") || entry.id.includes("migrate/")) {
       return false;
     }
     return true;
   }).forEach((doc) => {
-    if (doc.slug.includes("tutorials/")) {
-      const tutorialSlug = doc.slug.split("/").at(-1);
+    if (doc.id.includes("tutorials/")) {
+      const tutorialSlug = doc.id.split("/").at(-1);
       llms += `Source: ${url.origin}/docs/tutorials/${tutorialSlug}\n\n${doc.body}\n\n`;
     } else {
-      llms += `Source: ${url.origin}/docs/${doc.slug}\n\n${doc.body}\n\n`;
+      llms += `Source: ${url.origin}/docs/${doc.id}\n\n${doc.body}\n\n`;
     }
   });
 

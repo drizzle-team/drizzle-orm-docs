@@ -1,4 +1,5 @@
 import type { IHeading, TreeNode } from "@/types";
+import { getDocs } from "@/docs-collection";
 import { resolveDocsDialectFromSlug } from "./dialect-docs";
 
 export const addNofollowToExternalLinks = (html: string): string => {
@@ -93,14 +94,15 @@ export const extractSubDirFromSlug = (slug: string): string | null => {
 };
 
 export const getContentTree = async (props: ContentTreeProps) => {
-  const [metaFiles, mdxFiles] = await Promise.all([
-    import.meta.glob<{ default: Array<string | string[]> }>(
-      "./content/**/_meta.json",
-    ),
-    import.meta.glob<Array<string | string[]>>("./content/**/*.mdx"),
-  ]);
-
-  const mdxPaths = Object.keys(mdxFiles);
+  const metaFiles = import.meta.glob<{ default: Array<string | string[]> }>(
+    "./content/**/_meta.json",
+  );
+  // Read paths from the collection: globbing the .mdx files would pull every
+  // page into any bundle that imports this module.
+  const mdxPaths = (await getDocs()).map(
+    // filePath is relative to the project root, e.g. src/content/docs/pg/connect-neon.mdx
+    (entry) => `./${entry.filePath!.replace(/^src\//, "")}`,
+  );
   const subDirSlug = extractSubDirFromSlug(props.slug || "");
   const currentDialect = resolveDocsDialectFromSlug(props.slug || "");
   const hasRootPage = (slug: string) =>
@@ -278,25 +280,3 @@ export const isAbsoluteUrl = (url: string) => {
   }
 };
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const BASE_DATE = new Date(Date.UTC(2025, 0, 1));
-
-export function rotateArrayDaily<T>(items: T[]): T[] {
-  if (items.length <= 1) return items;
-
-  const todayUtc = Date.UTC(
-    new Date().getUTCFullYear(),
-    new Date().getUTCMonth(),
-    new Date().getUTCDate(),
-  );
-  const baseUtc = Date.UTC(
-    BASE_DATE.getUTCFullYear(),
-    BASE_DATE.getUTCMonth(),
-    BASE_DATE.getUTCDate(),
-  );
-
-  const daysPassed = Math.floor((todayUtc - baseUtc) / MS_PER_DAY);
-  const offset = daysPassed % items.length;
-
-  return [...items.slice(offset), ...items.slice(0, offset)];
-}

@@ -1,3 +1,5 @@
+// @vitest-environment node
+// src/utils reads the docs collection, which Astro only loads server-side.
 import { describe, it, expect } from "vitest";
 import { addNofollowToExternalLinks } from "../src/utils";
 

@@ -11,8 +11,40 @@ import CodeTabs from "@mdx/CodeTabs.astro";
 <Prerequisites>
 - Database [connection basics](/docs/connect-overview) with Drizzle
 - AWS Data API - [website](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/data-api.html)
+</Prerequisites>
+
+Connect with Drizzle Postgres, the driver that ships inside `drizzle-orm`. It calls the Data API over `fetch` and signs requests itself, so you don't install the AWS SDK. 
+You can also use the `drizzle-orm/aws-data-api/pg` driver with the [AWS SDK](#aws-sdk).
+
+#### Step 1 - Install packages
+<Npm>
+ drizzle-orm@rc
+ -D drizzle-kit@rc
+</Npm>
+
+#### Step 2 - Initialize the driver and make a query
+```typescript copy
+import { drizzle } from 'drizzle-orm/postgres/aurora';
+
+// resourceArn and secretArn are required. The region comes from resourceArn.
+// Credentials come from the AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and
+// AWS_SESSION_TOKEN environment variables, or from the `credentials` option.
+const db = drizzle({ connection: {
+  database: process.env['DATABASE']!,
+  secretArn: process.env['SECRET_ARN']!,
+  resourceArn: process.env['RESOURCE_ARN']!,
+}});
+
+await db.select().from(...);
+```
+
+### AWS SDK
+
+<Prerequisites>
 - AWS SDK - [website](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/Package/-aws-sdk-client-rds-data/)
 </Prerequisites>
+
+Drizzle Postgres, shown at the top of this page, calls the Data API without the AWS SDK.
 
 #### Step 1 - Install packages
 <Npm>

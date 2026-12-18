@@ -178,9 +178,9 @@ description: Breaking changes to codecs and migrations, PostgreSQL driver improv
 ### New features
 
 - Drizzle Postgres (`drizzle-orm/postgres`):
-  - Added [`db.pipeline([...])`](/docs/batch-api#pipeline) for sending queries back-to-back on one pooled connection and [`db.parallel([...])`](/docs/batch-api#parallel) for running queries concurrently across the pool. Both run without a shared transaction and return one `PromiseSettledResult` per query. The [HTTP variants](/docs/batch-api#http-connections) differ in how they send queries.
-  - [`db.batch([...], options)`](/docs/batch-api#batch) accepts transaction options (`isolation`, `readOnly`, `deferrable`, `snapshot`). The driver sends the batch in one round trip and exposes telemetry as `response.metrics` when you pass `metrics: true | 'ms' | 'us'`.
-  - Added [`db.bulkInsert(table, rows, options?)`](/docs/batch-api#bulkinsert) for multi-row inserts and [`db.bulkUpdate(table, rows, { by })`](/docs/batch-api#bulkupdate) for updates matched by key using `unnest`. Both apply the relevant runtime defaults and run chunks in one transaction by default. Set `atomic: false` to commit each chunk separately.
+  - Added [`db.pipeline([...])`](/docs/pipeline) for sending queries back-to-back on one pooled connection and [`db.parallel([...])`](/docs/parallel) for running queries concurrently across the pool. Both run without a shared transaction and return one `PromiseSettledResult` per query. The HTTP variants ([pipeline](/docs/pipeline#http-connections), [parallel](/docs/parallel#http-connections)) differ in how they send queries.
+  - [`db.batch([...], options)`](/docs/batch) accepts transaction options (`isolation`, `readOnly`, `deferrable`, `snapshot`). The driver sends the batch in one round trip and exposes telemetry as `response.metrics` when you pass `metrics: true | 'ms' | 'us'`.
+  - Added [`db.bulkInsert(table, rows, options?)`](/docs/bulk-inserts-updates#bulkinsert) for multi-row inserts and [`db.bulkUpdate(table, rows, { by })`](/docs/bulk-inserts-updates#bulkupdate) for updates matched by key using `unnest`. Both apply the relevant runtime defaults and run chunks in one transaction by default. Set `atomic: false` to commit each chunk separately.
 - Added `drizzle-orm/postgres/pglite` - Drizzle Postgres over an in-process PGlite instance (named statements, pipelining, `batch`, `pipeline`, bulk methods):
 
   ```ts

@@ -1,7 +1,7 @@
 ---
-import { getCollection } from "astro:content";
+import { getDocs } from "@/docs-collection";
 
-const articles = await getCollection("docs", ({ id }) => {
+const articles = await getDocs(({ id }) => {
   return id.startsWith('latest-releases/');
 });
 
@@ -25,7 +25,7 @@ const options: Intl.DateTimeFormatOptions = {
   {
     filteredArticles.map((update) => (
       <a
-        href={`/docs/${update.slug}`}
+        href={`/docs/${update.id}`}
         class="latest-updates__card"
       >
         <div class="latest-updates__card_title">{update.data.title}</div>
