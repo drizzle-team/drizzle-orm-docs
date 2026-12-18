@@ -80,7 +80,7 @@ More usage examples here: [integration-tests/tests/libsql-batch.test.ts](https:/
 
 ### 🎉 Add json mode for text in SQLite
 
-Read more in [docs](/docs/get-started-postgresql#http-proxy)
+Read more in [docs](/docs/connect-drizzle-proxy)
 
 ```ts copy {2}
 const test = sqliteTable('test', {
@@ -99,7 +99,7 @@ const query = db.query.usersTable.findFirst().toSQL();
 List of operators and usage examples
 `arrayContains`, `arrayContained`, `arrayOverlaps`
 
-Read more in [docs](/docs/get-started-postgresql#http-proxy)
+Read more in [docs](/docs/connect-drizzle-proxy)
 
 ```ts copy {2,5,8,11,12,13,14}
 const contains = await db.select({ id: posts.id }).from(posts)

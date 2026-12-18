@@ -3,7 +3,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 export type DocsEntry = CollectionEntry<"docs">;
 
 // Astro 4 returned docs sorted by file path; the glob loader sorts by id,
-// which differs where a file name has a space ("dynamic-query-building copy").
+// which can differ from it (for example where a file name has a space).
 // Several callers keep the first match or the original order for equal dates,
 // so keep the file path order.
 export const getDocs = async (
