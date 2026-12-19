@@ -25,7 +25,7 @@ const robots = !isProd ? "noindex,nofollow" : noindex ? "noindex,follow" : "inde
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content={robots} />
-  <link rel="sitemap" href="/sitemap-index.xml" />
+  {isProd && <link rel="sitemap" href="/sitemap-index.xml" />}
   {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
   <ClientRouter />
   <meta
