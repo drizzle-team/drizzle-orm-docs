@@ -20,8 +20,9 @@ on:
 
 concurrency:
   group: deploy-${{ github.event.pull_request.number || github.ref }}
-  # Let a production deploy finish; replace an outdated preview build.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A new merge or push replaces the run before it. Wrangler switches the Worker
+  # to a new version only after its upload, so stopping midway is safe.
+  cancel-in-progress: true
 
 permissions:
   contents: read
