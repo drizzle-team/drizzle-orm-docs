@@ -5,9 +5,11 @@ interface Props {
   title: string;
   description?: string;
   image?: string;
+  /** The page's markdown version, for agents. */
+  markdown?: string;
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, markdown } = Astro.props;
 const defaultDescription =
   "Drizzle ORM is a lightweight and performant TypeScript ORM with developer experience in mind.";
 const pageDescription = description || defaultDescription;
@@ -23,7 +25,8 @@ const robots = !isProd ? "noindex,nofollow" : noindex ? "noindex,follow" : "inde
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content={robots} />
-  <link rel="sitemap" href="/sitemap-index.xml" />
+  {isProd && <link rel="sitemap" href="/sitemap-index.xml" />}
+  {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
   <ClientRouter />
   <meta
     name="viewport"
