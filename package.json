@@ -12,6 +12,7 @@
     "dev": "astro dev --host",
     "build": "astro check && NODE_OPTIONS=--max-old-space-size=8192 astro build && node scripts/llms.ts && pnpm check-links",
     "check-links": "node scripts/check-links.ts",
+    "fix-redirects": "links-checker dist --site https://orm.drizzle.team --baseline https://orm.drizzle.team --fix-redirects public/_redirects",
     "preview": "astro preview",
     "test": "vitest run"
   },
@@ -35,7 +36,7 @@
   },
   "devDependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "@drizzle-team/links-checker": "^1.0.2",
+    "@drizzle-team/links-checker": "^1.0.3",
     "@rollup/plugin-yaml": "^4.1.2",
     "@shikijs/transformers": "^4.6.1",
     "@types/hast": "^3.0.5",
