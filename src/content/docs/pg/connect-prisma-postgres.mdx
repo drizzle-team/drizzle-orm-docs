@@ -19,21 +19,52 @@ import WhatsNextPostgres from "@mdx/WhatsNextPostgres.astro";
 
 Prisma Postgres is a serverless database built on [unikernels](https://www.prisma.io/blog/announcing-prisma-postgres-early-access). It has a large free tier, [operation-based pricing](https://www.prisma.io/blog/operations-based-billing) and no cold starts.
   
-You can connect to it using either the [`node-postgres`](https://node-postgres.com/) or [`postgres.js`](https://github.com/porsager/postgres) drivers for PostgreSQL.
+Connect with Drizzle Postgres, the driver that ships inside `drizzle-orm`. You can also use [`node-postgres`](#node-postgres-and-postgresjs) or [`postgres.js`](#node-postgres-and-postgresjs).
 
 <Callout type="info">
 Prisma Postgres also has a [serverless driver](https://www.prisma.io/docs/postgres/database/serverless-driver) that will be supported with Drizzle ORM in the future.
 </Callout>
 
 #### Step 1 - Install packages
-<CodeTabs items={["node-postgres (pg)", "postgres.js"]}>
 <Npm>
- drizzle-orm@rc pg
+ drizzle-orm@rc
  -D drizzle-kit@rc
 </Npm>
 
+#### Step 2 - Initialize the driver and make a query
+```typescript copy
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle(process.env.DATABASE_URL!);
+
+const result = await db.execute('select 1');
+```
+
+If you need to provide your existing pool:
+```typescript copy
+import { drizzle, createPool } from 'drizzle-orm/postgres';
+
+const pool = createPool(process.env.DATABASE_URL!);
+const db = drizzle({ client: pool });
+
+const result = await db.execute('select 1');
+```
+
+The pooled host of Prisma Postgres, `pooled.db.prisma.io`, runs a transaction-mode pooler. Drizzle Postgres detects it and turns off prepared statements, so the same code works with the direct and the pooled connection string.
+
+### node-postgres and postgres.js
+
+You can also connect with [`node-postgres`](https://node-postgres.com/) or [`postgres.js`](https://github.com/porsager/postgres). Drizzle Postgres, shown at the top of this page, connects without these packages.
+
+#### Step 1 - Install packages
+<CodeTabs items={["node-postgres (pg)", "postgres.js"]}>
 <Npm>
- drizzle-orm@rc postres
+ drizzle-orm@rc pg
+ -D drizzle-kit@rc @types/pg
+</Npm>
+
+<Npm>
+ drizzle-orm@rc postgres
  -D drizzle-kit@rc
 </Npm>
 

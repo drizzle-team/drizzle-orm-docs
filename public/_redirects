@@ -4,6 +4,11 @@
 /docs/performance /docs/perf-queries 301
 /docs/installation-and-db-connection /docs/overview 301
 
+# PostgreSQL is the default dialect, so its pages have no /pg/ in the URL.
+# Older llms.txt files linked to /docs/pg/<page>.
+/docs/pg /docs/overview 301
+/docs/pg/* /docs/:splat 301
+
 /kit-docs /kit-docs/overview 301
 /kit-docs/overview /docs/kit-overview 301
 /docs/kit-seed-data /docs/seed-overview 301
@@ -82,4 +87,6 @@
 /docs/guides/seeding-with-partially-exposed-tables /docs/guides/seeding-with-partially-exposed-schema 301
 
 /docs/relations-v2 /docs/relations 301
+
+/docs/batch-api /docs/batch 301
 /docs/rqb-v2 /docs/rqb 301

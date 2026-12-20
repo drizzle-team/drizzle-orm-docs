@@ -1,4 +1,5 @@
 import type { IHeading, TreeNode } from "@/types";
+import { getDocs } from "@/docs-collection";
 import { resolveDocsDialectFromSlug } from "./dialect-docs";
 
 export const addNofollowToExternalLinks = (html: string): string => {
@@ -93,14 +94,15 @@ export const extractSubDirFromSlug = (slug: string): string | null => {
 };
 
 export const getContentTree = async (props: ContentTreeProps) => {
-  const [metaFiles, mdxFiles] = await Promise.all([
-    import.meta.glob<{ default: Array<string | string[]> }>(
-      "./content/**/_meta.json",
-    ),
-    import.meta.glob<Array<string | string[]>>("./content/**/*.mdx"),
-  ]);
-
-  const mdxPaths = Object.keys(mdxFiles);
+  const metaFiles = import.meta.glob<{ default: Array<string | string[]> }>(
+    "./content/**/_meta.json",
+  );
+  // Read paths from the collection: globbing the .mdx files would pull every
+  // page into any bundle that imports this module.
+  const mdxPaths = (await getDocs()).map(
+    // filePath is relative to the project root, e.g. src/content/docs/pg/connect-neon.mdx
+    (entry) => `./${entry.filePath!.replace(/^src\//, "")}`,
+  );
   const subDirSlug = extractSubDirFromSlug(props.slug || "");
   const currentDialect = resolveDocsDialectFromSlug(props.slug || "");
   const hasRootPage = (slug: string) =>
@@ -277,3 +279,4 @@ export const isAbsoluteUrl = (url: string) => {
     return false;
   }
 };
+

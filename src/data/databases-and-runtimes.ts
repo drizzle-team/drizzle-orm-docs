@@ -70,7 +70,7 @@ export const databases: {
     darkStyle: {
       width: 32,
     },
-    sponsorUrl: "https://driz.link/xataio",
+    // sponsorUrl: "https://driz.link/xataio",
   },
   Supabase: {
     imageSrc: "/public/svg/supabase.svg",
@@ -187,7 +187,7 @@ export const databases: {
     darkStyle: {
       width: 26,
     },
-    sponsorUrl: "https://driz.link/appwrite",
+    // sponsorUrl: "https://driz.link/appwrite",
   },
   "Prisma Postgres": {
     imageSrc: {
@@ -234,7 +234,7 @@ export const runtimes: {
     darkStyle: {
       width: 28,
     },
-    sponsorUrl: "https://driz.link/appwrite",
+    // sponsorUrl: "https://driz.link/appwrite",
   },
   "Cloudflare Workers": {
     imageSrc: "/public/svg/cloudflareworker.svg",

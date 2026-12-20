@@ -1,0 +1,106 @@
+import Callout from '@mdx/Callout.astro';
+import Section from '@mdx/Section.astro';
+
+# `.batch()`
+
+`drizzle-orm/postgres` drivers let you run several SQL statements in one transaction over one database round trip.
+
+<Callout collapsed="How a batch runs over the wire">
+Drizzle wraps statements with `BEGIN` and `COMMIT` and pipelines them via 1 database roundtrip.
+
+<Section>
+```
+One at a time: 4 round trips          db.batch(): 1 round trip
+
+app                     database      app                     database
+ │ ── BEGIN ────────────────> │        │ BEGIN      ──┬───────────> │
+ │ <─────────────────── ok ── │        │ UPDATE ... ──┤             │
+ │ ── UPDATE ... ───────────> │        │ INSERT ... ──┤             │
+ │ <─────────────────── ok ── │        │ COMMIT     ──┘             │
+ │ ── INSERT ... ───────────> │        │ <──────────── 4 replies ── │
+ │ <─────────────────── ok ── │        v
+ │ ── COMMIT ───────────────> │       response
+ │ <─────────────────── ok ── │
+ v
+response
+```
+</Section>
+If the `INSERT` fails, PostgreSQL doesn't run the statements after it and turns `COMMIT` into a rollback, so the stock update is undone too. `db.batch()` then rejects with the error.
+</Callout>
+
+```ts copy
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle(process.env.DATABASE_URL!);
+
+const sku = 'usb-c-cable';
+const quantity = 20;
+
+const response = await db.batch([
+  db.update(products)
+    .set({ stock: sql`${products.stock} + ${quantity}` })
+    .where(eq(products.sku, sku))
+    .returning({ stock: products.stock }),
+  db.insert(stockReceipts).values({ id: 'receipt-1042', sku, quantity }),
+]);
+
+console.log(response[0]); // [{ stock: 20 }] if the product started at zero
+```
+
+## Transaction options
+
+Pass transaction options as the second argument. Options you leave out use the server's defaults.
+
+| Option | Values | Description |
+| :- | :- | :- |
+| `isolation` | `read uncommitted`<br/>`read committed`<br/>`repeatable read`<br/>`serializable` | Which changes from other transactions each query can see. PostgreSQL's default is `read committed`. [Isolation levels](https://www.postgresql.org/docs/current/transaction-iso.html) |
+| `readOnly` | `boolean` | Run a read-only transaction. |
+| `deferrable` | `boolean` | In a read-only `serializable` transaction, wait for a safe snapshot. |
+| `snapshot` | `string` | Import a snapshot exported by another transaction that is still open, for example with `pg_export_snapshot()`. Requires `isolation: 'repeatable read'` or `'serializable'`. [Transaction options](https://www.postgresql.org/docs/current/sql-set-transaction.html) |
+
+In this example, `repeatable read` makes both queries read from the same snapshot. At `read committed`, the count can include a product inserted after the list was read.
+
+```ts copy
+const [page, total] = await db.batch([
+  db.select().from(products).orderBy(products.sku).limit(25),
+  db.$count(products),
+], { isolation: 'repeatable read', readOnly: true });
+```
+
+## Metrics
+
+Set `metrics` to measure the batch. `response.metrics.total` includes time spent waiting for a connection, and `roundTrips` counts network round trips. Find each query's timings in `response.metrics.queries`, in input order.
+
+```ts copy
+const response = await db.batch([
+  db.$count(products),
+  db.$count(stockReceipts),
+], { metrics: 'us' });
+
+console.log(response.metrics.total, response.metrics.roundTrips);
+```
+
+Use `metrics: true` for fractional milliseconds, `'ms'` for whole milliseconds, or `'us'` for whole microseconds.
+
+## Prepared queries
+
+`db.batch()` accepts prepared queries. In this example, call `.prepare()` once and `.bind()` for each SKU.
+
+```ts copy
+const productBySku = db.select().from(products)
+  .where(eq(products.sku, sql.placeholder('sku')))
+  .prepare('product_by_sku');
+
+const [usb, hdmi] = await db.batch([
+  productBySku.bind({ sku: 'usb-c-cable' }),
+  productBySku.bind({ sku: 'hdmi-cable' }),
+]);
+```
+
+## HTTP connections
+
+- `drizzle-orm/postgres/http` supports `batch`.
+- `drizzle-orm/postgres/neon-http` supports `batch`. Use it to run queries in a transaction.
+- Use `drizzle-orm/postgres` for prepared queries and batch metrics.
+
+If you use `drizzle-orm/postgres/http/neon`, change the import to `drizzle-orm/postgres/neon-http` when you upgrade to v1.

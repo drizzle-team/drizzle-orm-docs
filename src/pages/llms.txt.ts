@@ -1,26 +1,32 @@
 // https://llmstxthub.com/guides/getting-started-llms-txt
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
+import { getDocs } from "@/docs-collection";
+import { getDocsRoutes } from "@/docs-routes";
 
 import {
   description,
+  llmsDialectFiles,
   title,
 } from "@/data/llms";
 
 export const GET: APIRoute = async ({ url }) => {
-  // Get the URL
-  const getUrl = (path: string) => `${url.origin}/docs/${path}`;
+  // The markdown version of a page. PostgreSQL is the default dialect, so its
+  // pages are served at /docs/<page>, not /docs/pg/<page>.
+  const getUrl = (path: string) => `${url.origin}/docs/${path.replace(/^pg\//, "")}.md`;
+
+  // Only pages that are served; some _meta.json entries now redirect elsewhere.
+  const routeSlugs = new Set((await getDocsRoutes()).map((route) => route.slug));
+  const isPage = (path: string) => routeSlugs.has(`docs/${path.replace(/^pg\//, "")}`);
 
   // Create the LLMS
   let llms = `# ${title}\n\n> ${description}\n`;
 
-  const docCollection = await getCollection("docs", (entry) => {
-    return {
-      slug: entry.slug,
-      body: entry.body,
-      data: entry.data,
-    };
-  });
+  llms += `\n## Full docs\n\nEvery page of one database's docs in a single file.\n\n`;
+  for (const { file, name } of Object.values(llmsDialectFiles)) {
+    llms += `- [${name}](${url.origin}/llms-full/${file}.txt)\n`;
+  }
+
+  const docCollection = await getDocs();
 
   // Get all meta files
   const metaFiles = import.meta.glob("../content/**/_meta.json");
@@ -93,12 +99,12 @@ export const GET: APIRoute = async ({ url }) => {
     }
 
     // if the slug is an array, it means its a section
-    if (Array.isArray(slug)) {
+    if (Array.isArray(slug) && isPage(slug[0])) {
       const collectionEntry = docCollection.find(
-        (entry) => slug[0] === entry.slug,
+        (entry) => slug[0] === entry.id,
       );
       // Find title in the body
-      const findTitle = collectionEntry?.body.match(/^# (.+)/gm);
+      const findTitle = collectionEntry?.body?.match(/^# (.+)/gm);
       if (findTitle) {
         const sectionTitle = findTitle[0].replace("# ", "");
         llms += `- [${sectionTitle}](${getUrl(slug[0])})\n`;
@@ -129,7 +135,7 @@ export const GET: APIRoute = async ({ url }) => {
   llms += `- [Guides](${getUrl("guides")})\n`;
   guidesSlugs.forEach((slug) => {
     const collectionEntry = docCollection.find(
-      (entry) => slug[0] === entry.slug,
+      (entry) => slug[0] === entry.id,
     );
     const guideTitle = collectionEntry?.data.title;
     const guideSlug = collectionEntry?.data.slug || slug[0];
@@ -140,12 +146,12 @@ export const GET: APIRoute = async ({ url }) => {
 
   // Drizzle Studio
   llms += `\n## Drizzle Studio\n\n`;
-  llms += `- [Meet Drizzle Studio](${url.origin}/drizzle-studio/overview)\n`;
+  llms += `- [Meet Drizzle Studio](${url.origin}/drizzle-studio/overview.md)\n`;
 
   // Tutorials
   llms += `\n## Tutorials\n\n`;
 
-  const tutorialsEntries = docCollection.filter((entry) => entry.slug.includes("tutorials"));
+  const tutorialsEntries = docCollection.filter((entry) => entry.id.includes("tutorials"));
 
   // Main Tutorials page
   llms += `- [Tutorials](${getUrl("tutorials")})\n`;
@@ -153,7 +159,7 @@ export const GET: APIRoute = async ({ url }) => {
   tutorialsEntries.forEach((entry) => {
     const tutorialTitle = entry.data.title;
     // Tutorial slug has group name as prefix, so we need to remove it to get the correct slug
-    const tutorialsSlug = "tutorials/" + entry.slug.split("/").at(-1);
+    const tutorialsSlug = "tutorials/" + entry.id.split("/").at(-1);
     if (tutorialTitle) {
       llms += `- [${tutorialTitle}](` + getUrl(tutorialsSlug) + `)\n`;
     }

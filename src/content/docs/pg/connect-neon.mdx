@@ -13,42 +13,117 @@ import WhatsNextPostgres from "@mdx/WhatsNextPostgres.astro";
 <Prerequisites>
 - Database [connection basics](/docs/connect-overview) with Drizzle
 - Neon serverless database - [website](https://neon.tech)
-- Neon serverless driver - [docs](https://neon.tech/docs/serverless/serverless-driver) & [GitHub](https://github.com/neondatabase/serverless)
 - Drizzle PostgreSQL drivers - [docs](/docs/get-started-postgresql)
 </Prerequisites>
 
-Drizzle has native support for Neon connections with the `neon-http` and `neon-websockets` drivers. These use the **neon-serverless** driver under the hood.  
-  
-With the `neon-http` and `neon-websockets` drivers, you can access a Neon database from serverless environments over HTTP or WebSockets instead of TCP.  
-Querying over HTTP is faster for single, non-interactive transactions.  
-  
-If you need session or interactive transaction support, or a fully compatible drop-in replacement for the `pg` driver, you can use the WebSocket-based `neon-serverless` driver.  
-You can connect to a Neon database directly using [Postgres](/docs/get-started/postgresql-new)
-  
-For an example of using Drizzle ORM with the Neon Serverless driver in a Cloudflare Worker, **[see here.](http://driz.link/neon-cf-ex)**  
-To use Neon from a serverful environment, you can use the node-postgres or Postgres.js drivers, as described in Neon's **[official Node.js docs](https://neon.tech/docs/guides/node)**
+Drizzle Postgres, the driver that ships inside `drizzle-orm`, connects to Neon in three ways. None of them needs the `@neondatabase/serverless` package:
+
+- **HTTP** (`drizzle-orm/postgres/neon-http`) - each query is one HTTP request. It is the fastest option for single queries and non-interactive transactions ([`db.batch()`](/docs/batch)) in serverless and edge functions.
+- **WebSockets** (`drizzle-orm/postgres/neon-ws`) - a session over a WebSocket. Use it in serverless and edge functions when you need interactive transactions.
+- **TCP** (`drizzle-orm/postgres`) - a regular Postgres connection. Use it in long-running servers.
+
+You can also connect with the [Neon serverless driver](#neon-serverless-driver), [`node-postgres`](#node-postgres-and-postgresjs) or [`postgres.js`](#node-postgres-and-postgresjs).
 
 #### Step 1 - Install packages
-<CodeTabs items={["@neondatabase/serverless", "node-postgres", "postgres.js"]}>
+<Npm>
+ drizzle-orm@rc
+ -D drizzle-kit@rc
+</Npm>
+
+#### Step 2 - Initialize the driver and make a query
+<CodeTabs items={["Neon HTTP", "Neon WebSockets", "TCP"]}>
+```typescript copy
+import { drizzle } from 'drizzle-orm/postgres/neon-http';
+
+const db = drizzle(process.env.DATABASE_URL!);
+
+const result = await db.execute('select 1');
+```
+<Section>
+```typescript copy
+import { drizzle } from 'drizzle-orm/postgres/neon-ws';
+
+const db = drizzle(process.env.DATABASE_URL!);
+
+const result = await db.execute('select 1');
+```
+```typescript copy
+// Node.js 20 - make sure to install the 'ws' package
+import { drizzle } from 'drizzle-orm/postgres/neon-ws';
+import ws from 'ws';
+
+const db = drizzle({
+  connection: {
+    url: process.env.DATABASE_URL!,
+    webSocketConstructor: ws,
+  },
+});
+
+const result = await db.execute('select 1');
+```
+<Callout type="warning" emoji="⚙️">
+The driver uses the global `WebSocket`, which Node.js 22, Bun, Deno and Cloudflare Workers provide. 
+On Node.js 20, install the `ws` package and pass it as `webSocketConstructor`.
+</Callout>
+</Section>
+```typescript copy
+import { drizzle } from 'drizzle-orm/postgres';
+
+const db = drizzle(process.env.DATABASE_URL!);
+
+const result = await db.execute('select 1');
+```
+</CodeTabs>
+
+If you need to provide your existing client:
+
+<CodeTabs items={["Neon HTTP", "Neon WebSockets", "TCP"]}>
+```typescript copy
+import { drizzle, NeonHttpClient } from 'drizzle-orm/postgres/neon-http';
+
+const client = new NeonHttpClient(process.env.DATABASE_URL!);
+const db = drizzle({ client });
+
+const result = await db.execute('select 1');
+```
+```typescript copy
+import { drizzle, createPool } from 'drizzle-orm/postgres/neon-ws';
+
+const pool = createPool(process.env.DATABASE_URL!);
+const db = drizzle({ client: pool });
+
+const result = await db.execute('select 1');
+```
+```typescript copy
+import { drizzle, createPool } from 'drizzle-orm/postgres';
+
+const pool = createPool(process.env.DATABASE_URL!);
+const db = drizzle({ client: pool });
+
+const result = await db.execute('select 1');
+```
+</CodeTabs>
+
+Neon's pooled connection strings have `-pooler` in the host name. Drizzle Postgres detects them and adjusts to the pooler, so you can use the pooled and the direct connection string with the same code.
+
+### Neon serverless driver
+<Prerequisites>
+- Neon serverless driver - [docs](https://neon.tech/docs/serverless/serverless-driver) & [GitHub](https://github.com/neondatabase/serverless)
+</Prerequisites>
+
+Drizzle Postgres, shown at the top of this page, connects to Neon over HTTP and WebSockets without this package.
+
+The `drizzle-orm/neon-http` and `drizzle-orm/neon-serverless` drivers use the `@neondatabase/serverless` package. 
+For an example of using Drizzle ORM with the Neon serverless driver in a Cloudflare Worker, **[see here.](http://driz.link/neon-cf-ex)**
+
+#### Step 1 - Install packages
 <Npm>
  drizzle-orm@rc @neondatabase/serverless
  -D drizzle-kit@rc
 </Npm>
 
-<Npm>
- drizzle-orm@rc pg
- -D drizzle-kit@rc
-</Npm>
-
-<Npm>
- drizzle-orm@rc postres
- -D drizzle-kit@rc
-</Npm>
-
-</CodeTabs>
-
 #### Step 2 - Initialize the driver and make a query
-<CodeTabs items={["Neon HTTP", "Neon Websockets", "node-postgres", "postgres.js"]}>
+<CodeTabs items={["Neon HTTP", "Neon WebSockets"]}>
 ```typescript
 // Make sure to install the '@neondatabase/serverless' package 
 import { drizzle } from 'drizzle-orm/neon-http';
@@ -83,27 +158,11 @@ Additional configuration is required to use WebSockets in environments where the
 Add the `ws` and `bufferutil` packages to your project's dependencies, and set `ws` in the Drizzle config. 
 </Callout>
 </Section> 
-```typescript 
-// Make sure to install the 'pg' package 
-import { drizzle } from 'drizzle-orm/node-postgres';
-
-const db = drizzle(process.env.DATABASE_URL);
- 
-const result = await db.execute('select 1');
-```
-```typescript
-// Make sure to install the 'postgres' package
-import { drizzle } from 'drizzle-orm/postgres-js';
-
-const db = drizzle(process.env.DATABASE_URL);
-
-const result = await db.execute('select 1');
-```
 </CodeTabs>
 
-If you need to provide your existing drivers:
+If you need to provide your existing driver:
 
-<CodeTabs items={["Neon HTTP", "Neon Websockets", "node-postgres", "postgres.js"]}>
+<CodeTabs items={["Neon HTTP", "Neon WebSockets"]}>
 ```typescript
 // Make sure to install the '@neondatabase/serverless' package 
 import { neon } from '@neondatabase/serverless';
@@ -129,6 +188,7 @@ const result = await db.execute('select 1');
 // For Node.js - make sure to install the 'ws' and 'bufferutil' packages
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-serverless';
+import ws from 'ws';
 
 neonConfig.webSocketConstructor = ws;
 
@@ -142,6 +202,49 @@ Additional configuration is required to use WebSockets in environments where the
 Add the `ws` and `bufferutil` packages to your project's dependencies, and set `ws` in the Drizzle config. 
 </Callout>
 </Section> 
+</CodeTabs>
+
+### node-postgres and postgres.js
+
+To use Neon from a long-running server, you can also use the `node-postgres` or `postgres.js` driver, as described in Neon's **[official Node.js docs](https://neon.tech/docs/guides/node)**. 
+Drizzle Postgres, shown at the top of this page, connects over TCP without these packages.
+
+#### Step 1 - Install packages
+<CodeTabs items={["node-postgres", "postgres.js"]}>
+<Npm>
+ drizzle-orm@rc pg
+ -D drizzle-kit@rc @types/pg
+</Npm>
+
+<Npm>
+ drizzle-orm@rc postgres
+ -D drizzle-kit@rc
+</Npm>
+</CodeTabs>
+
+#### Step 2 - Initialize the driver and make a query
+<CodeTabs items={["node-postgres", "postgres.js"]}>
+```typescript 
+// Make sure to install the 'pg' package 
+import { drizzle } from 'drizzle-orm/node-postgres';
+
+const db = drizzle(process.env.DATABASE_URL);
+ 
+const result = await db.execute('select 1');
+```
+```typescript
+// Make sure to install the 'postgres' package
+import { drizzle } from 'drizzle-orm/postgres-js';
+
+const db = drizzle(process.env.DATABASE_URL);
+
+const result = await db.execute('select 1');
+```
+</CodeTabs>
+
+If you need to provide your existing driver:
+
+<CodeTabs items={["node-postgres", "postgres.js"]}>
 ```typescript 
 // Make sure to install the 'pg' package 
 import { drizzle } from "drizzle-orm/node-postgres";

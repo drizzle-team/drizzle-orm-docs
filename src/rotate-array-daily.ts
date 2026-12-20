@@ -1,3 +1,6 @@
+// Kept apart from utils.ts: client scripts import this, and utils.ts reads
+// the content collection, which must stay out of the browser bundle.
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const BASE_DATE = new Date(Date.UTC(2025, 0, 1));
 

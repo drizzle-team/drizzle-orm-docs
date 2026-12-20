@@ -254,32 +254,23 @@ export const getStartedItems: GetStartedItems = [
           },
         },
       },
-    ],
-  },
-  {
-    title: "Gel",
-    items: [
       {
-        name: "Gel",
+        name: "Prisma Postgres",
         path: {
-          existing: "/docs/get-started/gel-existing",
-          new: "/docs/get-started/gel-new",
+          existing: "/docs/get-started/prisma-postgres-existing",
+          new: "/docs/get-started/prisma-postgres-new",
         },
         icon: {
           light: {
-            path: "/public/svg/gel_light.svg",
+            path: "/public/svg/prisma.svg",
             style: {
-              style: "border-radius: 5px",
-              width: 34,
-              height: 34,
+              width: 28,
             },
           },
           dark: {
-            path: "/public/svg/gel_dark.svg",
+            path: "/public/svg/prisma-dark.svg",
             style: {
-              style: "border-radius: 5px",
-              width: 34,
-              height: 34,
+              width: 28,
             },
           },
         },
@@ -626,6 +617,36 @@ export const getStartedItems: GetStartedItems = [
             style: {
               style: "border-radius: 5px",
               width: "24px",
+            },
+          },
+        },
+      },
+    ],
+  },
+  {
+    title: "Gel",
+    items: [
+      {
+        name: "Gel",
+        path: {
+          existing: "/docs/get-started/gel-existing",
+          new: "/docs/get-started/gel-new",
+        },
+        icon: {
+          light: {
+            path: "/public/svg/gel_light.svg",
+            style: {
+              style: "border-radius: 5px",
+              width: 34,
+              height: 34,
+            },
+          },
+          dark: {
+            path: "/public/svg/gel_dark.svg",
+            style: {
+              style: "border-radius: 5px",
+              width: 34,
+              height: 34,
             },
           },
         },
