@@ -50,7 +50,7 @@ const darkStylesSVGString = svgCodeDark.replace(/<svg/, `<svg ${getParamsString(
             height: lightStyle?.width + 'px',
           }}>
             {isSvg && <Fragment set:html={lightStylesSVGString} />}
-            {!isSvg && <img class="image" src={getImagePath(isForTheme ? imageSrc?.lightThemeSrc : imageSrc)} style={{...lightStyle as any}}/>}
+            {!isSvg && <img class="image" alt=""src={getImagePath(isForTheme ? imageSrc?.lightThemeSrc : imageSrc)} style={{...lightStyle as any}}/>}
           </div>
         <div class={"img_dark"} 
           style={{
@@ -58,7 +58,7 @@ const darkStylesSVGString = svgCodeDark.replace(/<svg/, `<svg ${getParamsString(
             height: darkStyle?.width + 'px',
           }}>
             {isSvg && <Fragment set:html={darkStylesSVGString} />}
-            {!isSvg && <img class="image" src={getImagePath(isForTheme ? imageSrc.darkThemeSrc : imageSrc)} style={{...darkStyle as any}}/>}
+            {!isSvg && <img class="image" alt=""src={getImagePath(isForTheme ? imageSrc.darkThemeSrc : imageSrc)} style={{...darkStyle as any}}/>}
           </div>
       </div>
       <div class="our_sponsor">
@@ -80,14 +80,14 @@ const darkStylesSVGString = svgCodeDark.replace(/<svg/, `<svg ${getParamsString(
           height: lightStyle?.width + 'px',
         }}>
           {isSvg && <Fragment set:html={lightStylesSVGString} />}
-          {!isSvg && <img class="image" src={getImagePath(isForTheme ? imageSrc?.lightThemeSrc : imageSrc)} style={{...lightStyle as any}}/>}
+          {!isSvg && <img class="image" alt=""src={getImagePath(isForTheme ? imageSrc?.lightThemeSrc : imageSrc)} style={{...lightStyle as any}}/>}
         </div>
         <div class={"img_dark"} style={{
           width: darkStyle?.width + 'px',
           height: darkStyle?.width + 'px',
         }}>
           {isSvg && <Fragment set:html={darkStylesSVGString} />}
-          {!isSvg && <img class="image" src={getImagePath(isForTheme ? imageSrc.darkThemeSrc : imageSrc)} style={{...darkStyle as any}}/>}
+          {!isSvg && <img class="image" alt=""src={getImagePath(isForTheme ? imageSrc.darkThemeSrc : imageSrc)} style={{...darkStyle as any}}/>}
         </div>
     </div>
     {name}
@@ -174,6 +174,7 @@ html[class~=dark] .item {
 .image {
   width: 100%;
   aspect-ratio: 1/1;
+  object-fit: contain;
 }
 
 

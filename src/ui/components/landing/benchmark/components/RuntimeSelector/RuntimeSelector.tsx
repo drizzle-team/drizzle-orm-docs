@@ -84,6 +84,7 @@ const RuntimeSelector: FC<Props> = ({ disabled }) => {
           </div>
         )}
         <select
+          aria-label="Runtime"
           className={styles.button}
           onChange={handleChange}
           disabled={disabled}

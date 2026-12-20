@@ -41,7 +41,7 @@ const Benchmark = () => {
           </div>
         </div>
         <div className={styles.container}>
-          <a href={"/benchmarks"} className={styles["wrap-link"]}></a>
+          <a href={"/benchmarks"} className={styles["wrap-link"]} aria-label="Benchmark results"></a>
           <div className={styles.blurred}>
             <div className={styles["blur-content"]}>
               {isShaking && (

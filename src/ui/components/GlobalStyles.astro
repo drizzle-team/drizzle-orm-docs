@@ -52,18 +52,47 @@
   }
 </style>
 <style is:global>
+  /* Each font is split in two. Browsers load the "extended" file only if the
+     page has a character from its unicode-range. */
   @font-face {
     font-family: "Menlo";
     font-style: normal;
     font-weight: normal;
+    font-display: swap;
     src:
-      local("Menlo"),
-      url("../../assets/fonts/Menlo-Regular.woff") format("woff");
+      local("Menlo Regular"),
+      local("Menlo-Regular"),
+      url("../../assets/fonts/Menlo-Regular.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+2013-2026, U+2190-2193, U+2318, U+2500-257F;
+  }
+
+  @font-face {
+    font-family: "Menlo";
+    font-style: normal;
+    font-weight: normal;
+    font-display: swap;
+    src:
+      local("Menlo Regular"),
+      local("Menlo-Regular"),
+      url("../../assets/fonts/Menlo-Regular-extended.woff2") format("woff2");
+    unicode-range:
+      U+0100-2012, U+2027-218F, U+2194-2317, U+2319-24FF, U+2580-2E2E,
+      U+A708-A78C, U+F6C5, U+FB00-FFFD, U+1D670-1D7FF;
   }
 
   @font-face {
     font-family: "FirstTimeWriting";
-    src: url("../../assets/fonts/FirstTimeWriting.ttf") format("truetype");
+    font-display: swap;
+    src: url("../../assets/fonts/FirstTimeWriting.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+2013-2026;
+  }
+
+  @font-face {
+    font-family: "FirstTimeWriting";
+    font-display: swap;
+    src: url("../../assets/fonts/FirstTimeWriting-extended.woff2")
+      format("woff2");
+    unicode-range: U+0100-2012, U+2027-FFFD, U+1F10D-1F6F0;
   }
 
   html,
@@ -333,7 +362,8 @@
     --astro-code-background: transparent;
     --astro-code-token-constant: #1976d2;
     --astro-code-token-string: #22863a;
-    --astro-code-token-comment: #aaa;
+    --link-color: #006be6;
+    --astro-code-token-comment: #707070;
     --astro-code-token-keyword: #d32f2f;
     --astro-code-token-parameter: #ff9800;
     --astro-code-token-function: #6f42c1;
@@ -350,7 +380,8 @@
     --astro-code-foreground: #d1d1d1;
     --astro-code-token-constant: #79b8ff;
     --astro-code-token-string: #ffab70;
-    --astro-code-token-comment: #6b737c;
+    --link-color: #4a9bff;
+    --astro-code-token-comment: #848d97;
     --astro-code-token-keyword: #f97583;
     --astro-code-token-parameter: #ff9800;
     --astro-code-token-function: #b392f0;

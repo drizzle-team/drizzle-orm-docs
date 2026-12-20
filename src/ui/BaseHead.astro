@@ -157,8 +157,29 @@ const robots = !isProd ? "noindex,nofollow" : noindex ? "noindex,follow" : "inde
       }
     });
   </script>
-  <script is:inline src="https://cdn.jsdelivr.net/npm/@docsearch/js@3"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3" />
+  <!-- Search loads in the background, so the page doesn't wait for another site to show. -->
+  <script
+    is:inline
+    async
+    id="docsearch-script"
+    src="https://cdn.jsdelivr.net/npm/@docsearch/js@3"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@docsearch/css@3"
+    media="print"
+    onload="this.media = 'all'"
+  />
+  <script is:inline>
+    // Runs `init` as soon as docsearch() exists. Checking the type matters:
+    // until then, window.docsearch is the element with that id.
+    window.onDocSearchReady = (init) => {
+      if (typeof window.docsearch === "function") init();
+      else
+        document
+          .getElementById("docsearch-script")
+          .addEventListener("load", init, { once: true });
+    };
+  </script>
   <link rel="stylesheet" href="/preferred.css" />
   <script
     is:inline
