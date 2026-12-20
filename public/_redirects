@@ -1,7 +1,7 @@
 # Keep exact rules above the first wildcard rule. Workers look them up before
 # any wildcard, but treat an exact rule below a wildcard as a wildcard too.
-# When several wildcards match a URL, Workers may pick the broader one, so
-# don't let wildcards overlap: list the URLs one by one instead.
+# Deploying sorts wildcard rules alphabetically, so /a/* wins over /a/b/* in
+# any order. Instead of /a/b/*, list its URLs one by one. `pnpm build` checks this.
 
 /docs /docs/overview 301
 /docs/ /docs/overview 301
