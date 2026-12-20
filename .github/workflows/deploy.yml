@@ -77,8 +77,11 @@ jobs:
         run: |
           pnpm exec wrangler preview --name "pr-${{ github.event.pull_request.number }}" \
             --message "${{ github.event.pull_request.head.sha }}" --json > preview.json
-          cat preview.json
-          echo "url=$(jq -r '.preview.urls[0] // empty' preview.json)" >> "$GITHUB_OUTPUT"
+          # Print only the URLs: the full response has the token owner's email.
+          jq '{preview: .preview.urls, deployment: .deployment.urls}' preview.json
+          url=$(jq -r '.preview.urls[0] // empty' preview.json)
+          [ -n "$url" ] || echo "::warning::The preview has no URL. Turn on Preview under Worker URL on the Worker's Domains tab."
+          echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
