@@ -1,3 +1,8 @@
+# Keep exact rules above the first wildcard rule. Workers look them up before
+# any wildcard, but treat an exact rule below a wildcard as a wildcard too.
+# Deploying sorts wildcard rules alphabetically, so /a/* wins over /a/b/* in
+# any order. Instead of /a/b/*, list its URLs one by one. `pnpm build` checks this.
+
 /docs /docs/overview 301
 /docs/ /docs/overview 301
 /docs/quick-start /docs/overview 301
@@ -5,36 +10,35 @@
 /docs/performance /docs/perf-queries 301
 /docs/installation-and-db-connection /docs/overview 301
 
-# PostgreSQL is the default dialect, so its pages have no /pg/ in the URL.
-# Older llms.txt files linked to /docs/pg/<page>.
 /docs/pg /docs/overview 301
-/docs/pg/* /docs/:splat 301
 
 /kit-docs /docs/kit-overview 301
 /kit-docs/overview /docs/kit-overview 301
 /docs/kit-seed-data /docs/seed-overview 301
 
-/docs/installation-and-db-connection/postgresql/* /docs/get-started-postgresql 301
-/docs/installation-and-db-connection/mysql/* /docs/mysql/get-started-mysql 301
-/docs/installation-and-db-connection/sqlite/* /docs/sqlite/get-started-sqlite 301
-
 /docs/quick-postgresql /docs/get-started-postgresql 301
 /docs/quick-mysql /docs/mysql/get-started-mysql 301
 /docs/quick-sqlite /docs/sqlite/get-started-sqlite 301
 
-/docs/quick-postgresql/* /docs/get-started-postgresql 301
-/docs/quick-mysql/* /docs/mysql/get-started-mysql 301
-/docs/quick-sqlite/* /docs/sqlite/get-started-sqlite 301
+/learn/guides/queries/conditional-filters-in-query /docs/guides/conditional-filters-in-query 301
+/learn/guides/queries/count-rows /docs/guides/count-rows 301
+/learn/guides/queries/cursor-based-pagination /docs/guides/cursor-based-pagination 301
+/learn/guides/queries/decrementing-a-value /docs/guides/decrementing-a-value 301
+/learn/guides/queries/include-or-exclude-columns /docs/guides/include-or-exclude-columns 301
+/learn/guides/queries/incrementing-a-value /docs/guides/incrementing-a-value 301
+/learn/guides/queries/limit-offset-pagination /docs/guides/limit-offset-pagination 301
+/learn/guides/queries/select-parent-rows-with-at-least-one-related-child-row /docs/guides/select-parent-rows-with-at-least-one-related-child-row 301
+/learn/guides/queries/toggling-a-boolean-field /docs/guides/toggling-a-boolean-field 301
 
-/learn/guides/queries/* /docs/guides/:splat 301
-
-/learn/tutorials/drizzle-with-frameworks/* /docs/tutorials/:splat 301
 /learn/tutorials/drizzle-with-db/drizzle-with-db /docs/tutorials/drizzle-with-turso 301
-/learn/tutorials/drizzle-with-db/* /docs/tutorials/:splat 301
-
-/learn/tutorials/* /docs/tutorials/:splat 301
-/learn/guides/* /docs/guides/:splat 301
-/learn/latest-releases/* /docs/latest-releases/:splat 301
+/learn/tutorials/drizzle-with-db/drizzle-with-neon /docs/tutorials/drizzle-with-neon 301
+/learn/tutorials/drizzle-with-db/drizzle-with-nile /docs/tutorials/drizzle-with-nile 301
+/learn/tutorials/drizzle-with-db/drizzle-with-supabase /docs/tutorials/drizzle-with-supabase 301
+/learn/tutorials/drizzle-with-db/drizzle-with-turso /docs/tutorials/drizzle-with-turso 301
+/learn/tutorials/drizzle-with-db/drizzle-with-vercel /docs/tutorials/drizzle-with-vercel 301
+/learn/tutorials/drizzle-with-db/drizzle-with-xata /docs/tutorials/drizzle-with-xata 301
+/learn/tutorials/drizzle-with-frameworks/drizzle-nextjs-neon /docs/tutorials/drizzle-nextjs-neon 301
+/learn/tutorials/drizzle-with-frameworks/drizzle-with-encore /docs/tutorials/drizzle-with-encore 301
 
 /learn /docs/guides 301
 /learn/tutorials /docs/tutorials 301
@@ -91,3 +95,21 @@
 
 /docs/batch-api /docs/batch 301
 /docs/rqb-v2 /docs/rqb 301
+
+# Wildcard rules. Add exact rules above this line.
+
+# PostgreSQL is the default dialect, so its pages have no /pg/ in the URL.
+# Older llms.txt files linked to /docs/pg/<page>.
+/docs/pg/* /docs/:splat 301
+
+/docs/installation-and-db-connection/postgresql/* /docs/get-started-postgresql 301
+/docs/installation-and-db-connection/mysql/* /docs/mysql/get-started-mysql 301
+/docs/installation-and-db-connection/sqlite/* /docs/sqlite/get-started-sqlite 301
+
+/docs/quick-postgresql/* /docs/get-started-postgresql 301
+/docs/quick-mysql/* /docs/mysql/get-started-mysql 301
+/docs/quick-sqlite/* /docs/sqlite/get-started-sqlite 301
+
+/learn/tutorials/* /docs/tutorials/:splat 301
+/learn/guides/* /docs/guides/:splat 301
+/learn/latest-releases/* /docs/latest-releases/:splat 301
