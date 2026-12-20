@@ -18,7 +18,7 @@
     <b>Drizzle Studio updates</b>
 
     <ul>
-    <li>Reworked the partitions UI.
+    <li>Reworked the partitions UI.</li>
     <li>Partitions are now loaded on demand.</li>
     <li>Prevented browser tabs from becoming unresponsive during introspection of large databases.</li>
     </ul>
@@ -293,8 +293,8 @@
     <li>SQLite dialect now have extra schema errors in ts files on generate and push commands:</li>
     </ul>
 
-    <ul>
     <b>Bug fixes</b>
+    <ul>
     <li>[BUG]: drizzle-kit generate silently exits with code 1</li>
     <li>[BUG]:Unable to resolve module node:crypto</li>
     <li>[BUG]: The package at "node_modules/.bun/drizzle-orm@1.0.0-beta.2-6565b14+35e4bda3077d71da/node_modules/drizzle-orm/migrator.js" attempted to import the Node standard library module "node:crypto". It failed because the native React runtime does not include the Node standard library.</li>
@@ -334,8 +334,8 @@
     <li>Commutativity for MySQL now(N) and CURRENT_TIMESTAMP(N)</li>
     </ul>
 
-    <ul>
     <b>MySQL pull command:</b>
+    <ul>
     <li>Creation of a primary key when a column had only UNIQUE and NOT NULL</li>
     <li>varbinary() config was ignored in a ts schema file</li>
     <li>Foreign key column duplication when constraint names matched across multiple databases</li>
@@ -343,8 +343,8 @@
     <li>Cyclic references are generated as inline .references((): AnyMySqlColumn => ...) to avoid type errors for single-column references</li>
     </ul>
 
-    <ul>
     <b>Common:</b>
+    <ul>
     <li>Relation name collisions with column names during introspection. If a relation name collides with a column name - the relation is renamed to <name>Relation</li>
     </ul>
   - |
@@ -360,8 +360,8 @@
   - |
     <b>Drizzle Beta <a href='https://github.com/drizzle-team/drizzle-orm/releases/tag/v1.0.0-beta.8'>v1.0.0-beta.8</a> release</b>
 
-    <ul>
     <b>Seed Features</b>
+    <ul>
     <li>ignore column in refinements</li>
     <li>Added min, max parameters to time generator</li>
     <li>Added min, max parameters to timestamp generator</li>
@@ -369,8 +369,8 @@
     <li>PostgreSQL sequences updating after seed</li>
     </ul>
 
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>[BUG]: drizzle seed doesn't work with libSQL</li>
     <li>[BUG]: Seed UUIDs not compatible with Zod/v4</li>
     <li>[BUG]: drizzle seed generates invalid input value (number) for enum strings (pg)</li>
@@ -379,8 +379,8 @@
   - |
     <b>Drizzle Beta <a href='https://github.com/drizzle-team/drizzle-orm/releases/tag/v1.0.0-beta.7'>v1.0.0-beta.7</a> release</b>
 
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>[BUG]: Drizzle-kit does not consider prefix when generating migrations</li>
     <li>[BUG]: drizzle-kit push removes migration table (doesn't recognize custom migration table name)</li>
     <li>[BUG]:Drizzle pull generate invalid autosummarize</li>
@@ -392,8 +392,8 @@
   - |
     <b>Drizzle Beta <a href='https://github.com/drizzle-team/drizzle-orm/releases/tag/v1.0.0-beta.6'>v1.0.0-beta.6</a> release</b>
 
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>[BUG]: 1.0.0-beta.2 - drizzle-kit push does consider json (jsonb) key order relevant</li>
     <li>[BUG]: drizzle-kit pull generates string instead of sql statement for default value</li>
     <li>[BUG]: Failed schema with d1 table</li>
@@ -404,8 +404,8 @@
   - |
     <b>Drizzle Beta <a href='https://github.com/drizzle-team/drizzle-orm/releases/tag/v1.0.0-beta.5'>v1.0.0-beta.5</a> release</b>
 
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>[BUG]: error: type "serial" does not exist</li>
     <li>[BUG]: jsonb default with boolean literals gets generated truen instead of true</li>
     <li>[BUG]: MSSQL view incorrect syntax</li>
@@ -414,8 +414,8 @@
   - |
     <b>Drizzle Beta <a href='https://github.com/drizzle-team/drizzle-orm/releases/tag/v1.0.0-beta.4'>v1.0.0-beta.4</a> release</b>
 
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>[BUG]: migrations.sort in migrator.js does nothing - migrations run in wrong order on Linux</li>
     <li>[BUG]: drizzle-kit generate not working without error</li>
     <li>[BUG]: drizzle-kit check wrongly tries to use AWS Data API</li>
@@ -423,8 +423,8 @@
   - |
     <b>Drizzle Beta <a href='https://github.com/drizzle-team/drizzle-orm/releases/tag/v1.0.0-beta.3'>v1.0.0-beta.3</a> release</b>
 
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>[BUG]: migrations.sort in migrator.js does nothing - migrations run in wrong order on Linux</li>
     <li>[BUG]: drizzle-kit generate not working without error</li>
     </ul>
@@ -434,8 +434,8 @@
     <ul>
     <li>MySQL use/force/ingore index now accepts unique constraints</li>
     </ul>
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>[BUG]: truncated tables on ALTER COLUMN statements</li>
     <li>[BUG]: Drizzle generates incorrect SQL migration for policy permission string changes</li>
     <li>[BUG]: Introspect PG _text type not recognized as an array</li>
@@ -677,8 +677,7 @@
     <b>ORM <a href='https://github.com/drizzle-team/drizzle-orm/releases/tag/0.44.0'>v0.44.0</a> release</b>
 
     <ul>
-    <li><b>Error handling</b></li>
-    Starting from this version, we've introduced a new DrizzleQueryError that wraps all errors from database drivers and provides a set of useful information:
+    <li><b>Error handling</b><br>Starting from this version, we've introduced a new DrizzleQueryError that wraps all errors from database drivers and provides a set of useful information.</li>
     <li>Cache layer support. Sponsored by Upstash</li>
     </ul>
   - |
@@ -839,8 +838,8 @@
     <li>Fix a bug that caused incorrect syntax output when introspect in unsigned columns</li>
     </ul>
   - |
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>Allow INSERT in CTEs (WITH clauses)]</li>
     <li>Support Raw SQL in CTE Query Builder]</li>
     <li>Include pre-defined database objects related to Neon Identity in drizzle-orm]</li>
@@ -911,8 +910,8 @@
     <li>Added support for cyclic tables. You can now seed tables with cyclic relations.</li>
     </ul>
 
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>[BUG]: reset fails with a syntax error if using a - in pgTableCreator to prefix tables</li>
     <li>seeding a table with columns that have .default(sql``) will result in an error</li>
     </ul>
@@ -1025,8 +1024,8 @@
     <li>Adding more columns to Supabase auth.users table schema</li>
     </ul>
 
-    <ul>
     <b>Bug Fixes</b>
+    <ul>
     <li>[BUG]: Using sql.placeholder with limit and/or offset for a prepared statement produces TS error</li>
     <li>[BUG] If a query I am trying to modify with a dynamic query (....$dynamic()) contains any placeholders, I'm getting an error that says No value for placeholder.... provided</li>
     <li>[BUG]: Error thrown when trying to insert an array of new rows using generatedAlwaysAsIdentity() for the id column</li>

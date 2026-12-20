@@ -52,18 +52,47 @@
   }
 </style>
 <style is:global>
+  /* Each font is split in two. Browsers load the "extended" file only if the
+     page has a character from its unicode-range. */
   @font-face {
     font-family: "Menlo";
     font-style: normal;
     font-weight: normal;
+    font-display: swap;
     src:
-      local("Menlo"),
-      url("../../assets/fonts/Menlo-Regular.woff") format("woff");
+      local("Menlo Regular"),
+      local("Menlo-Regular"),
+      url("../../assets/fonts/Menlo-Regular.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+2013-2026, U+2190-2193, U+2318, U+2500-257F;
+  }
+
+  @font-face {
+    font-family: "Menlo";
+    font-style: normal;
+    font-weight: normal;
+    font-display: swap;
+    src:
+      local("Menlo Regular"),
+      local("Menlo-Regular"),
+      url("../../assets/fonts/Menlo-Regular-extended.woff2") format("woff2");
+    unicode-range:
+      U+0100-2012, U+2027-218F, U+2194-2317, U+2319-24FF, U+2580-2E2E,
+      U+A708-A78C, U+F6C5, U+FB00-FFFD, U+1D670-1D7FF;
   }
 
   @font-face {
     font-family: "FirstTimeWriting";
-    src: url("../../assets/fonts/FirstTimeWriting.ttf") format("truetype");
+    font-display: swap;
+    src: url("../../assets/fonts/FirstTimeWriting.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+2013-2026;
+  }
+
+  @font-face {
+    font-family: "FirstTimeWriting";
+    font-display: swap;
+    src: url("../../assets/fonts/FirstTimeWriting-extended.woff2")
+      format("woff2");
+    unicode-range: U+0100-2012, U+2027-FFFD, U+1F10D-1F6F0;
   }
 
   html,
@@ -331,15 +360,17 @@
   :root {
     --astro-code-foreground: #414141;
     --astro-code-background: transparent;
-    --astro-code-token-constant: #1976d2;
-    --astro-code-token-string: #22863a;
-    --astro-code-token-comment: #aaa;
-    --astro-code-token-keyword: #d32f2f;
+    --astro-code-token-constant: #1868b9;
+    --astro-code-token-string: #1c7732;
+    --link-color: #0069e0;
+    --muted-color: #6b6b6b;
+    --astro-code-token-comment: #696969;
+    --astro-code-token-keyword: #c62828;
     --astro-code-token-parameter: #ff9800;
     --astro-code-token-function: #6f42c1;
-    --astro-code-token-string-expression: #22863a;
+    --astro-code-token-string-expression: #1c7732;
     --astro-code-token-punctuation: #212121;
-    --astro-code-token-link: #22863a;
+    --astro-code-token-link: #1c7732;
     --default-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
       Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Helvetica Neue, Arial,
       sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol,
@@ -350,7 +381,9 @@
     --astro-code-foreground: #d1d1d1;
     --astro-code-token-constant: #79b8ff;
     --astro-code-token-string: #ffab70;
-    --astro-code-token-comment: #6b737c;
+    --link-color: #4a9bff;
+    --muted-color: #909090;
+    --astro-code-token-comment: #848d97;
     --astro-code-token-keyword: #f97583;
     --astro-code-token-parameter: #ff9800;
     --astro-code-token-function: #b392f0;
@@ -443,11 +476,8 @@
     color: #8c919c !important;
   }
 
-  html.dark .search-wrap--centered .DocSearch-Button-Placeholder {
-    color: #909090;
-  }
-
   .search-wrap--centered .DocSearch-Button-Placeholder {
+    color: var(--muted-color);
     font-size: 14px !important;
   }
 

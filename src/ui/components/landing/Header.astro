@@ -169,23 +169,23 @@ import bloberenober from "@/assets/images/team/bloberenober.png";
     <div class="header-middle">
       <div style="display: flex; flex-direction: column; justify-content: flex-start; align-items: end">
         <div style="display: flex">
-          <Image src={WithDBImage} alt="with db" class="img_light" />
-          <Image src={WithDBDarkImage} alt="with db" class="img_dark" />
-          <Image src={FrontImage} alt="front" class="img_light" />
-          <Image src={FrontImageDark} alt="front" class="img_dark" />
+          <Image src={WithDBImage} alt="with db" class="img_light" loading="eager" />
+          <Image src={WithDBDarkImage} alt="with db" class="img_dark" loading="eager" />
+          <Image src={FrontImage} alt="front" class="img_light" loading="eager" />
+          <Image src={FrontImageDark} alt="front" class="img_dark" loading="eager" />
         </div>
         <div class="floor"/>
       </div>
       <div>
-        <Image src={BackImage} alt="back" class="img_light" />
-        <Image src={BackImageDark} alt="back" class="img_dark" />
+        <Image src={BackImage} alt="back" class="img_light" loading="eager" />
+        <Image src={BackImageDark} alt="back" class="img_dark" loading="eager" />
         <div class="floor"/>
       </div>
     </div>
   </div>
   <div class="header-right">
     <div class="board">
-      <Image src={WoodBorderImage} width="315" height="170" fit="outside" alt="board" loading="eager"/>
+      <Image src={WoodBorderImage} width="315" height="170" fit="fill" alt="board" loading="eager"/>
       <div id="score" class="hidden">0000</div>
       <div class="countdown hidden">
         <Image src={DBImage} class="img_light" alt="sooper-food-image" />
@@ -229,13 +229,13 @@ import bloberenober from "@/assets/images/team/bloberenober.png";
       document.querySelector('.board').classList.add('safari-board');
   }
 
-  docsearch({
+  window.onDocSearchReady(() => docsearch({
     container: "#docsearch",
     appId: "MXZNUT59HV",
     apiKey: "7c390e262ac8858df0b6624d01d9dfef",
     indexName: "orm-drizzle",
     placeholder: "Search documentation...",
-  });
+  }));
 </script>
 
 <script src="./snake/index.ts"></script>
@@ -571,14 +571,14 @@ import bloberenober from "@/assets/images/team/bloberenober.png";
       right: 10px;
       left: 0;
       width: 95%;
-      height: 75%;
+      height: auto;
       display: block;
   }
 
   .settle .ship {
       position: absolute;
       font-family: FirstTimeWriting;
-      font-weight: 600;
+      font-weight: 700;
       bottom: calc(100% - 10px);
       left: 50%;
       font-size: 30px;

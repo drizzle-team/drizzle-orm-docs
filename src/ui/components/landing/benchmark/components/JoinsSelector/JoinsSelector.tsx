@@ -25,6 +25,7 @@ const JoinsSelector: FC = () => {
 
   return (
     <select
+      aria-label="Query type"
       className={styles.button}
       onChange={handleChange}
       value={String(selectedItems.joins)}

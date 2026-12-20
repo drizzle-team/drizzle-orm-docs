@@ -16,6 +16,7 @@ const SpeedSelector: FC<IProps> = ({ speed, setSpeed }) => {
 
   return (
     <select
+      aria-label="Playback speed"
       className={styles.button}
       value={speed}
       onChange={handleChange}

@@ -233,7 +233,7 @@ const docSearchScopes = Object.fromEntries(
       ? searchRequests
       : { ...requests, requests: searchRequests };
 
-  docsearch({
+  window.onDocSearchReady(() => docsearch({
     container: '#docsearch',
     appId: "MXZNUT59HV",
     apiKey: "7c390e262ac8858df0b6624d01d9dfef",
@@ -296,7 +296,7 @@ const docSearchScopes = Object.fromEntries(
     transformItems(items) {
       return items.filter(isDocSearchHitInScope);
     },
-  });
+  }));
 
   let themeName = localStorage.getItem('theme');
   if(themeName === 'system') {
