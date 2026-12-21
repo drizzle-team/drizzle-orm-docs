@@ -8,6 +8,17 @@ MDX files are located in this folder:
 │   │   └── docs
 ```
 
+Every page also needs an entry in `src/content/docs/_kit-docs.json`. This file records which pages ship inside
+drizzle-kit as its offline docs (`drizzle-kit docs search`) and which databases each page is for:
+
+```text
+"ship": { "pg/": ["pg"], "agents": "all", "guides/upsert": ["pg", "mysql", "sqlite", "cockroach"] }
+"omit": { "Placeholder without content": ["gotchas"] }
+```
+
+A path that ends with `/` covers every page below it, and the longest path that matches a page decides.
+`pnpm build` fails when a page has no entry or an entry matches no page.
+
 Announcements markdown files:
 
 ```text

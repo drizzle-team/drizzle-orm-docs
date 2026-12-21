@@ -10,7 +10,8 @@
   "scripts": {
     "preinstall": "npx only-allow pnpm",
     "dev": "astro dev --host",
-    "build": "astro check && NODE_OPTIONS=--max-old-space-size=8192 astro build && node scripts/llms.ts && pnpm check-links",
+    "build": "pnpm check-kit-docs && astro check && NODE_OPTIONS=--max-old-space-size=8192 astro build && node scripts/llms.ts && pnpm check-links",
+    "check-kit-docs": "node scripts/check-kit-docs.ts",
     "check-links": "node scripts/check-links.ts",
     "fix-redirects": "links-checker dist --site https://orm.drizzle.team --baseline https://orm.drizzle.team --fix-redirects public/_redirects",
     "preview": "astro preview",
