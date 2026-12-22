@@ -33,15 +33,8 @@ echo node_modules/ >> .gitignore
 Install Express, the Encore SDK and the Drizzle release candidates for the Drizzle Kit v1 migration format.
 
 <Npm>
-    express@5
-    @encore.dev/sdk@2
-    drizzle-orm@rc
-    pg
-    -D drizzle-kit@rc
-    -D typescript@5.9.3
-    -D @types/express@5
-    -D @types/node@22
-    -D @types/pg
+express@5 @encore.dev/sdk@2 drizzle-orm@rc pg
+-D drizzle-kit@rc typescript@5.9.3 @types/express@5 @types/node@22 @types/pg
 </Npm>
 
 #### Configure the HTTP service
@@ -185,7 +178,7 @@ await run(app);
 encore run
 ```
 
-Encore applies the generated SQL at startup. After generating another migration, restart `encore run` to apply it. Skip `drizzle-kit migrate` so only one tool manages the migrations.
+Encore applies the generated SQL when the local database starts. If you generate another migration while the database is running, run `encore postgres migrate --database mydb --up` in a second terminal. Skip `drizzle-kit migrate` so only one tool manages the migrations.
 
 In another terminal, create a user and list all users. Use the gateway port printed by the CLI if it differs.
 
@@ -197,16 +190,28 @@ curl -i http://api.localhost:4000/users \
 curl http://api.localhost:4000/users
 ```
 
-The first request returns `201` and the new row. The second returns a `users` array containing Ada. Submitting the same email again returns `409` because the schema requires unique email addresses.
+The first request returns `201` and the new row. The second returns a `users` array containing Ada. Submitting the same email again returns `409` because the schema requires unique email addresses. Leave out `email` and the API returns `400` before it queries PostgreSQL.
 </Steps>
 
 ## Using an existing app
 
-You can keep your API framework, Drizzle schema and queries. To use an Encore-managed database, pass `db.connectionString` to Drizzle. If you already manage PostgreSQL elsewhere, you can keep your existing connection and migration workflow while using Encore for other resources.
+You can keep your API framework, Drizzle schema and queries. In Express, replace `app.listen(...)` with `await run(app)` and expose the desired routes in `encore.service.json`. To use an Encore-managed database, pass `db.connectionString` to Drizzle. If you already manage PostgreSQL elsewhere, you can keep your existing connection and migration workflow while using Encore for other resources.
 
 ## Deploying the API
 
-Protect the routes with authentication before exposing user data. Deploying to your own cloud account requires a paid Encore plan and incurs cloud provider charges. To deploy to your own [AWS account](https://encore.dev/docs/platform/deploy/aws) or [Google Cloud project](https://encore.dev/docs/platform/deploy/gcp), run `encore auth login` and `encore platform link`, then connect your cloud account and create an environment with automatic deployments in Encore Cloud. Commit the generated migrations with the app and push to the environment's deployment branch.
+Protect the routes with authentication before exposing user data. Deploying to your own cloud requires Encore Pro or Enterprise, and your cloud provider bills for resources such as the database even while the API is idle.
+
+1. Run `encore auth login` and `encore platform link` to link this project and add the `encore` Git remote. If you only want to deploy to your own account, switch the default `staging` environment to manual deployment before pushing.
+2. Create an environment named `users-test` with manual deployment. For [AWS](https://encore.dev/docs/platform/deploy/aws), choose Fargate and Amazon RDS Postgres. For [Google Cloud](https://encore.dev/docs/platform/deploy/gcp), choose Cloud Run and a new Cloud SQL instance.
+3. Commit the app, manifests, lockfile and generated `migrations` directory. Push the commit and deploy it.
+
+```bash
+git push encore HEAD:refs/heads/users-test
+encore deploy new --env users-test --commit HEAD --wait
+encore env list
+```
+
+Encore provisions the database and applies the committed SQL migrations. Local rows stay on your machine. Use the `api` gateway URL listed for `users-test` and your authentication headers to create and read a new user.
 
 ## Learn more
 
