@@ -8,55 +8,72 @@ import Steps from "@mdx/Steps.astro";
 import Npm from "@mdx/Npm.astro";
 import Prerequisites from "@mdx/Prerequisites.astro";
 
-Build a PostgreSQL API with the Drizzle ORM and Drizzle Kit v1 release candidate. Encore provisions the database and applies your migrations when the application starts.
+Build a PostgreSQL API from scratch with Express, Drizzle ORM and the Encore Cloud SDK v2. Drizzle Kit generates the migrations. Encore starts PostgreSQL locally and applies the migrations when you run the app.
 
 <Prerequisites>
-  - You need [Docker](https://docs.docker.com/get-started/get-docker/) running for the local PostgreSQL database.
-  - You should have the Encore CLI installed. This tutorial uses Encore 1.58.9, which supports Drizzle v1 migration folders with `source: "drizzle/v1"`. You can install it with:
-  ```bash
-  # macOS
-  brew install encoredev/tap/encore
-
-  # Linux
-  curl -L https://encore.dev/install.sh | bash
-
-  # Windows
-  iwr https://encore.dev/install.ps1 | iex
-  ```
+  - [Node.js](https://nodejs.org/) 22.18 or later with npm
+  - [Encore CLI v2](https://encore.dev/docs/installation)
+  - Git and curl
 </Prerequisites>
 
-## Setup Encore and Drizzle ORM
+## Set up Encore and Drizzle ORM
 
 <Steps>
-#### Create a new Encore project
-
-Create an empty Encore TypeScript project:
+#### Create a TypeScript project
 
 ```bash
-encore app create my-app --example=ts/empty
+mkdir my-app
 cd my-app
+git init
+npm init -y
+npm pkg set type=module
+echo node_modules/ >> .gitignore
 ```
 
-Install Drizzle ORM, Drizzle Kit and the PostgreSQL driver:
+Install Express, the Encore SDK and the Drizzle release candidates for the Drizzle Kit v1 migration format.
 
 <Npm>
-    drizzle-orm@rc
-    pg
-    -D drizzle-kit@rc
-    -D @types/pg
+express@5 @encore.dev/sdk@2 drizzle-orm@rc pg
+-D drizzle-kit@rc typescript@5.9.3 @types/express@5 @types/node@22 @types/pg
 </Npm>
+
+#### Configure the HTTP service
+
+Run this command to create `encore.app.json` in the project root.
+
+```bash
+encore app init
+```
+
+Add these two files next to `encore.app.json`. The gateway forwards requests for `/users` to the Express app in `users.ts`.
+
+```json copy filename="encore.gateway.json"
+{ "name": "api" }
+```
+
+```json copy filename="encore.service.json"
+{
+  "name": "users",
+  "lang": "typescript",
+  "entry": "users.ts",
+  "api": {
+    "specs": [{ "name": "users", "type": "http", "prefix": "/" }],
+    "expose": [{ "gateway": "api", "path": "/users" }]
+  }
+}
+```
 
 #### Create the database
 
-Define your database in a `database.ts` file. Encore automatically provisions a PostgreSQL database locally using Docker and in the cloud when you deploy:
+Declare a PostgreSQL database and pass its connection string to Drizzle.
 
 ```typescript copy filename="database.ts"
-import { SQLDatabase } from "encore.dev/storage/sqldb";
+import { Database } from "@encore.dev/sdk/storage/postgres";
 import { drizzle } from "drizzle-orm/node-postgres";
 
-const db = new SQLDatabase("mydb", {
+const db = new Database("mydb", {
   migrations: {
-    path: "migrations",
+    path: "./migrations",
     source: "drizzle/v1",
   },
 });
@@ -81,7 +98,7 @@ export const users = p.pgTable("users", {
 });
 ```
 
-#### Setup Drizzle config
+#### Configure Drizzle Kit
 
 Create a `drizzle.config.ts` file:
 
@@ -114,54 +131,90 @@ migrations/
 
 The timestamp and generated name will differ. Keep both files. Encore applies the SQL, and Drizzle Kit uses the snapshot to generate subsequent changes.
 
-#### Create an API endpoint
+#### Add the Express routes
 
-Use Drizzle in your Encore endpoints:
+Use the Drizzle client to list and create users. Pass the Express app to `run` so Encore can start the HTTP server.
 
 ```typescript copy filename="users.ts"
-import { api } from "encore.dev/api";
-import { orm } from "./database";
-import { users } from "./schema";
+import express from "express";
+import { run } from "@encore.dev/sdk";
+import { orm } from "./database.ts";
+import { users } from "./schema.ts";
 
-interface User {
-  id: number;
-  name: string;
-  email: string;
-}
+const app = express();
+app.use(express.json());
 
-export const list = api(
-  { expose: true, method: "GET", path: "/users" },
-  async (): Promise<{ users: User[] }> => {
-    const result = await orm.select().from(users);
-    return { users: result };
+app.get("/users", async (_req, res) => {
+  res.json({ users: await orm.select().from(users) });
+});
+
+app.post("/users", async (req, res) => {
+  const { name, email } = req.body ?? {};
+  if (typeof name !== "string" || typeof email !== "string") {
+    res.sendStatus(400);
+    return;
   }
-);
 
-export const create = api(
-  { expose: true, method: "POST", path: "/users" },
-  async (req: { name: string; email: string }): Promise<User> => {
-    const [user] = await orm
-      .insert(users)
-      .values({ name: req.name, email: req.email })
-      .returning();
-    return user;
+  const [user] = await orm
+    .insert(users)
+    .values({ name, email })
+    .onConflictDoNothing()
+    .returning();
+
+  if (!user) {
+    res.sendStatus(409);
+    return;
   }
-);
+
+  res.status(201).json(user);
+});
+
+await run(app);
 ```
 
-#### Run your application
-
-Start your Encore app:
+#### Run and test the API
 
 ```bash
 encore run
 ```
 
-Encore applies migrations when starting, so you do not need to run `drizzle-kit migrate` separately. After generating another migration while the app is running, restart `encore run` to apply it. Open [localhost:9400](http://localhost:9400) to see the local dashboard with API docs, database explorer, and tracing.
+Encore applies the generated SQL when the local database starts. If you generate another migration while the database is running, run `encore postgres migrate --database mydb --up` in a second terminal. Skip `drizzle-kit migrate` so only one tool manages the migrations.
+
+In another terminal, create a user and list all users. Use the gateway port printed by the CLI if it differs.
+
+```bash
+curl -i http://api.localhost:4000/users \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Ada","email":"ada@example.com"}'
+
+curl http://api.localhost:4000/users
+```
+
+The first request returns `201` and the new row. The second returns a `users` array containing Ada. Submitting the same email again returns `409` because the schema requires unique email addresses. Leave out `email` and the API returns `400` before it queries PostgreSQL.
 </Steps>
+
+## Using an existing app
+
+You can keep your API framework, Drizzle schema and queries. In Express, replace `app.listen(...)` with `await run(app)` and expose the desired routes in `encore.service.json`. To use an Encore-managed database, pass `db.connectionString` to Drizzle. If you already manage PostgreSQL elsewhere, you can keep your existing connection and migration workflow while using Encore for other resources.
+
+## Deploying the API
+
+Protect the routes with authentication before exposing user data. Deploying to your own cloud requires Encore Pro or Enterprise, and your cloud provider bills for resources such as the database even while the API is idle.
+
+1. Run `encore auth login` and `encore platform link` to link this project and add the `encore` Git remote. If you only want to deploy to your own account, switch the default `staging` environment to manual deployment before pushing.
+2. Create an environment named `users-test` with manual deployment. For [AWS](https://encore.dev/docs/platform/deploy/aws), choose Fargate and Amazon RDS Postgres. For [Google Cloud](https://encore.dev/docs/platform/deploy/gcp), choose Cloud Run and a new Cloud SQL instance.
+3. Commit the app, manifests, lockfile and generated `migrations` directory. Push the commit and deploy it.
+
+```bash
+git push encore HEAD:refs/heads/users-test
+encore deploy new --env users-test --commit HEAD --wait
+encore env list
+```
+
+Encore provisions the database and applies the committed SQL migrations. Local rows stay on your machine. Use the `api` gateway URL listed for `users-test` and your authentication headers to create and read a new user.
 
 ## Learn more
 
-- [Encore Documentation](https://encore.dev/docs)
-- [Encore Drizzle Guide](https://encore.dev/docs/ts/develop/orms/drizzle)
+- [Encore and Express](https://encore.dev/docs/guides/express-typescript-aws)
+- [Using Drizzle with Encore](https://encore.dev/docs/ts/primitives/databases#using-an-orm)
 - [Drizzle ORM Documentation](/docs/overview)
