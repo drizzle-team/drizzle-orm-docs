@@ -8,6 +8,21 @@ MDX files are located in this folder:
 │   │   └── docs
 ```
 
+Every page also needs an entry in `src/content/docs/_kit-docs`. This folder has one manifest for each database:
+the list of the pages that ship inside drizzle-kit as its offline docs (`drizzle-kit docs search`) for that
+database. A page that ships for no database goes into `omit.json`, under the reason:
+
+```text
+├── src/content/docs/_kit-docs/
+│   ├── pg.json           ["pg/select", "guides/upsert", "latest-releases/"]
+│   ├── mysql.json        ["mysql/select", "guides/upsert", "latest-releases/"]
+│   ├── ...               sqlite, mssql, cockroach, singlestore, gel
+│   └── omit.json         { "Placeholder without content": ["gotchas"] }
+```
+
+A path is relative to `src/content/docs` and has no `.mdx`. A path that ends with `/` covers every page below it.
+`pnpm build` fails when a page is in no manifest or an entry matches no page.
+
 Announcements markdown files:
 
 ```text
