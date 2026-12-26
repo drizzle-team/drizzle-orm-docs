@@ -426,6 +426,49 @@ await nextUserPage(3);
 ```
 </CodeTabs>
 
+### SELECT FOR UPDATE
+
+Use `.for('update')` inside a transaction to lock the selected rows until the transaction ends.
+Other lock strengths are `'no key update'`, `'share'`, and `'key share'`.
+
+By default, PostgreSQL waits for a conflicting row lock. Use `{ noWait: true }` to raise an error instead, or
+`{ skipLocked: true }` to skip rows another transaction has locked.
+
+For example, two workers can claim different reports from a queue. Each worker marks one job as running
+before releasing the lock.
+
+```typescript copy
+import { eq } from 'drizzle-orm';
+import { pgTable, serial, text } from 'drizzle-orm/pg-core';
+
+export const jobs = pgTable('jobs', {
+  id: serial().primaryKey(),
+  status: text().notNull(),
+});
+
+async function claimJob() {
+  return db.transaction(async (tx) => {
+    const [next] = await tx.select({ id: jobs.id }).from(jobs)
+      .where(eq(jobs.status, 'queued'))
+      .orderBy(jobs.id)
+      .limit(1)
+      .for('update', { skipLocked: true });
+
+    if (!next) return;
+
+    const [job] = await tx.update(jobs)
+      .set({ status: 'running' })
+      .where(eq(jobs.id, next.id))
+      .returning();
+    return job;
+  });
+}
+```
+
+If `await claimJob()` returns `undefined`, the queue might be empty or all queued rows might be locked. Try again later.
+Run the report after the transaction commits. A worker that stops after committing leaves a running job,
+so plan how to recover it (for example, with an expiring lease).
+
 ## ---
 
 ### WITH clause
