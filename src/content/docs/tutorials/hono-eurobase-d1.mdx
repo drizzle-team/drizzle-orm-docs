@@ -1,0 +1,293 @@
+---
+title: "Drizzle with Hono and D1 on Eurobase"
+date: "2026-12-29"
+---
+
+import Prerequisites from "@mdx/Prerequisites.astro";
+import Steps from "@mdx/Steps.astro";
+import Callout from "@mdx/Callout.astro";
+
+Build a message API with [Hono](https://hono.dev/) and Drizzle ORM using a D1-compatible SQLite database hosted on [Eurobase](https://eurobase.dev/).
+
+<Prerequisites>
+  - [Node.js](https://nodejs.org/) 22.19.0 or later and npm (required by Wrangler 4 and the Eurobase CLI). See the [official Node.js download guide](https://nodejs.org/en/download/).
+
+  - A Eurobase account. Deployment uses the [Eurobase CLI](https://eurobase.dev/docs/agents#cli) via `npx eurobase`.
+</Prerequisites>
+
+## Setup Drizzle ORM
+
+<Steps>
+#### Create a project
+
+Create an empty directory and add a `package.json` file:
+
+```json copy filename="package.json"
+{
+  "name": "drizzle-eurobase-d1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply app-db --local"
+  }
+}
+```
+
+#### Install packages
+
+Install Hono and Drizzle ORM, plus Drizzle Kit, [Wrangler](https://developers.cloudflare.com/workers/wrangler/), TypeScript, and the Workers type definitions as dev dependencies:
+
+```bash copy
+npm install hono@5 drizzle-orm@0.45
+npm install -D drizzle-kit@0.31 wrangler@4 typescript @cloudflare/workers-types
+```
+
+Keep `package-lock.json` and `migrations/` in your project directory so Eurobase can install your dependencies and apply migrations during deployment.
+
+<Callout type="info">
+This tutorial uses Drizzle Kit 0.31.x because Eurobase discovers SQL migrations directly under `migrations/`. Drizzle Kit 1.0 RC generates nested migration directories.
+</Callout>
+
+#### Create tables
+
+Create a `src/db/schema.ts` file and declare your table:
+
+```typescript copy filename="src/db/schema.ts"
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+export const messagesTable = sqliteTable("messages", {
+  id: integer().primaryKey({ autoIncrement: true }),
+  body: text().notNull(),
+});
+```
+
+#### Setup Drizzle config file
+
+**Drizzle config** - a configuration file used by [Drizzle Kit](/docs/sqlite/kit-overview) that defines your schema path, SQLite dialect, and migrations directory.
+
+Create a `drizzle.config.ts` file in the root of your project:
+
+```typescript copy filename="drizzle.config.ts"
+import { defineConfig } from "drizzle-kit";
+
+export default defineConfig({
+  schema: "./src/db/schema.ts",
+  out: "./migrations",
+  dialect: "sqlite",
+});
+```
+
+#### Generate migrations
+
+```bash copy
+npx drizzle-kit generate --name init
+```
+
+The `generate` command writes `migrations/0000_init.sql` and its metadata files without connecting to a database. Keep `migrations/` in your project directory (and commit it if deploying from Git).
+
+</Steps>
+
+## Basic file structure
+
+```plaintext
+📦 <project root>
+ ├ 📂 migrations
+ │  ├ 📂 meta
+ │  │  ├ 📜 0000_snapshot.json
+ │  │  └ 📜 _journal.json
+ │  └ 📜 0000_init.sql
+ ├ 📂 src
+ │  ├ 📂 db
+ │  │  └ 📜 schema.ts
+ │  └ 📜 index.ts
+ ├ 📜 .gitignore
+ ├ 📜 drizzle.config.ts
+ ├ 📜 package-lock.json
+ ├ 📜 package.json
+ ├ 📜 tsconfig.json
+ └ 📜 wrangler.jsonc
+```
+
+## Deploy the App to Eurobase
+
+<Steps>
+#### Create the Hono Worker
+
+Create `src/index.ts`. Each request creates a Drizzle client over the `DB` binding (using Drizzle's [D1 driver](/docs/sqlite/connect-cloudflare-d1)), returns the latest 50 messages on `GET /`, and inserts a new message on `POST /messages`:
+
+<Callout type="warning">
+This demo endpoint has no authentication so anyone can read or post messages. Add authentication before using it in production.
+</Callout>
+
+```typescript copy filename="src/index.ts"
+import { desc } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+import { Hono } from "hono";
+import { messagesTable } from "./db/schema";
+
+type Bindings = {
+  DB: D1Database;
+};
+
+const MAX_BODY_LENGTH = 500;
+const app = new Hono<{ Bindings: Bindings }>();
+
+app.get("/", async (c) => {
+  const db = drizzle(c.env.DB);
+  const rows = await db
+    .select()
+    .from(messagesTable)
+    .orderBy(desc(messagesTable.id))
+    .limit(50);
+  return c.json(rows);
+});
+
+app.post("/messages", async (c) => {
+  const payload = await c.req.json<{ body?: unknown }>().catch(() => null);
+  const body = typeof payload?.body === "string" ? payload.body.trim() : "";
+  if (!body || body.length > MAX_BODY_LENGTH) {
+    return c.json(
+      { error: `body must be 1 to ${MAX_BODY_LENGTH} characters` },
+      400
+    );
+  }
+  const db = drizzle(c.env.DB);
+  const [created] = await db
+    .insert(messagesTable)
+    .values({ body })
+    .returning();
+  return c.json(created, 201);
+});
+
+export default app;
+```
+
+#### Configure Wrangler and TypeScript
+
+Create `wrangler.jsonc` in the root of your project. On Eurobase, each `d1_databases` entry defines a SQLite database for the project by `database_name` (no `database_id` is required; omit `preview_database_id` and `remote`). When a deployment activates, Eurobase applies unapplied `<number>_<name>.sql` files from `migrations_dir` in order and records them in `d1_migrations` (see [Eurobase Workers bindings](https://eurobase.dev/docs/workers#bindings)):
+
+```json copy filename="wrangler.jsonc"
+{
+  "name": "drizzle-eurobase-d1",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-25",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "app-db",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
+```
+
+Create `tsconfig.json` so TypeScript recognizes the `D1Database` binding type:
+
+```json copy filename="tsconfig.json"
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["src/**/*.ts", "drizzle.config.ts"]
+}
+```
+
+Add a `.gitignore` file for Git hygiene:
+
+```plaintext copy filename=".gitignore"
+node_modules
+.wrangler
+.eurobase
+```
+
+#### Test locally
+
+Apply the migration to Wrangler's local SQLite database and type-check the project:
+
+```bash copy
+npx wrangler d1 migrations apply app-db --local
+npx tsc --noEmit
+```
+
+Start the local Worker server with `npx wrangler dev`, then verify the endpoints in another terminal:
+
+```bash copy
+curl http://localhost:8787/
+curl -X POST http://localhost:8787/messages \
+  -H "Content-Type: application/json" \
+  -d '{"body":"hello from drizzle d1"}'
+curl http://localhost:8787/
+```
+
+#### Log in and deploy
+
+Sign in with the Eurobase CLI, choose your workspace in the browser, and grant **Projects: Write** and **Deployments: Write** (plus **Logs: Read** and **D1: Read** if you want to inspect logs or migrations from the CLI).
+
+Pick a unique project name (8 to 24 lowercase letters, digits, and single hyphens) and deploy from your project directory:
+
+```bash copy
+PROJECT="drizzle-d1-$(date +%s)"
+npx eurobase login
+npx eurobase deploy --name "$PROJECT"
+```
+
+Confirm project creation and deployment when prompted (or pass `--yes`, plus `--organization <id>` if this login can create projects in more than one workspace). Eurobase links the folder in `.eurobase/project.json`, builds the Worker with Wrangler, applies `migrations/0000_init.sql` to `app-db`, checks `/`, and prints your live URL.
+
+#### Verify your setup
+
+Set `URL` to your deployed project address and query the API:
+
+```bash copy
+URL="https://$PROJECT.eurobase.dev"
+curl "$URL/"
+```
+
+The empty table returns:
+
+```json
+[]
+```
+
+Insert a row and read it back:
+
+```bash copy
+curl -X POST "$URL/messages" \
+  -H "Content-Type: application/json" \
+  -d '{"body":"hello from drizzle d1"}'
+```
+
+```json
+{"id":1,"body":"hello from drizzle d1"}
+```
+
+```bash copy
+curl "$URL/"
+```
+
+```json
+[{"id":1,"body":"hello from drizzle d1"}]
+```
+
+Run `npx eurobase deploy` again after making a code change — already-applied migrations recorded in `d1_migrations` are skipped and existing rows stay intact. Optionally, confirm the applied migration record from your linked folder:
+
+```bash copy
+npx eurobase d1 rows app-db d1_migrations
+```
+
+If a deployment fails, copy its deployment ID from the output and check its logs:
+
+```bash copy
+DEPLOYMENT_ID="dep_..."
+npx eurobase logs list --deployment "$DEPLOYMENT_ID" --tail
+```
+
+</Steps>
