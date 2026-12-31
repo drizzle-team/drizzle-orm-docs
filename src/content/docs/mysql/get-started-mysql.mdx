@@ -75,6 +75,45 @@ If you need to provide your existing driver:
   For querying purposes feel free to use either `client` or `pool` based on your business demands.
 </Callout>
 
+#### Test a conditional update
+
+You can test a guarded stock update with a disposable MySQL-compatible server. This example uses MyLiteDB, which implements a subset of MySQL. Check locking and concurrency on your target MySQL version separately.
+
+With `drizzle-orm` and `mysql2` installed, run `npm install -D mylitedb`. Save the example as `stock.mjs` and run `node stock.mjs` with Node.js 24 or 26.
+
+```js
+import assert from 'node:assert/strict';
+import { and, eq, gte, sql } from 'drizzle-orm';
+import { int, mysqlTable } from 'drizzle-orm/mysql-core';
+import { drizzle } from 'drizzle-orm/mysql2';
+import { withServer } from 'mylitedb/testing';
+
+const books = mysqlTable('books', {
+  id: int().primaryKey(),
+  stock: int().notNull(),
+});
+
+await withServer(async (server) => {
+  await server.query('CREATE TABLE books (id INT PRIMARY KEY, stock INT NOT NULL)');
+  await server.query('INSERT INTO books VALUES (1, 5)');
+  const connection = await server.connect();
+  try {
+    const db = drizzle({ client: connection });
+    for (const quantity of [2, 7]) {
+      await db.update(books)
+        .set({ stock: sql`${books.stock} - ${quantity}` })
+        .where(and(eq(books.id, 1), gte(books.stock, quantity)));
+      const [book] = await db.select().from(books).where(eq(books.id, 1));
+      assert.equal(book.stock, 3);
+    }
+  } finally {
+    await connection.end();
+  }
+});
+```
+
+Both assertions should pass. Reserving two copies leaves three. The second update requests seven, so the stock condition excludes the row. The connection closes before the temporary server stops.
+
 #### What's next?
 
 <WhatsNextMySQL/>
